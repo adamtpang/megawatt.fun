@@ -80,7 +80,7 @@ export function ZipExplorer({ city, zips, shapes, points, asOf, initial, first, 
             <p className="mt-2 text-small">
               {here.halfByDay != null
                 ? `Half of the home battery installs here pass the city's final inspection within ${here.halfByDay} days of the permit application.`
-                : `Only ${n(here.finished)} of the ${n(here.units)} installs here have passed final inspection so far. That is too few to put a day count on.`}
+                : `${n(here.finished)} of the ${n(here.units)} installs here have passed final inspection so far. The records are not yet enough to put a reliable day count on this ZIP code.`}
             </p>
             <Compare here={here} city={city} />
             <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-border py-4">
