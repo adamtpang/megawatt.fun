@@ -13,7 +13,7 @@ export const INDEPENDENT = "Independent project. Not affiliated with or endorsed
 
 // megawatt.fun is one thing since 2026-12-01: the field line. The five earlier tools sit behind "Other tools".
 export const NAV = [
-  { href: "/", nav: "Field line" },
+  { href: "/", nav: "ZIP codes" },
   { href: "/permits", nav: "Permit clock" },
   { href: "/five", nav: "Other tools" },
   { href: "/about", nav: "About" },

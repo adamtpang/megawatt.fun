@@ -1,6 +1,7 @@
 import type { Definition, FieldResult, Typical, Unit } from "./field-types";
 export const WINDOWS: number[];
 export const MIN_SHARE: number;
+export const MIN_FOLLOWED: number;
 export const STUCK_AFTER: number;
 export const MAX_ROWS: number;
 export function canonical(value: unknown): string;

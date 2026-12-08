@@ -15,6 +15,7 @@
 const DAY = 86400000;
 export const WINDOWS = [30, 45, 60, 90];
 export const MIN_SHARE = 15;   // a percentage from fewer units than this is not reported
+export const MIN_FOLLOWED = 5; // a finish curve is not drawn past the day when fewer units than this are still being followed
 export const STUCK_AFTER = 90; // days waiting at one station before a unit is listed as stuck
 export const MAX_ROWS = 200000;
 
@@ -124,19 +125,25 @@ export function latestDate(units) {
 export function timeToFinish(pairs, asOf) {
   const obs = pairs.filter((p) => p[1] == null || p[1] >= p[0]).map((p) => (p[1] != null ? { t: p[1] - p[0], done: true } : { t: asOf - p[0], done: false })).filter((o) => o.t >= 0);
   const days = [...new Set(obs.filter((o) => o.done).map((o) => o.t))].sort((x, y) => x - y);
-  let alive = 1, half = null;
+  let alive = 1, half = null, halfAtRisk = 0;
   const curve = [];
   for (const t of days) {
     const atRisk = obs.filter((o) => o.t >= t).length, finished = obs.filter((o) => o.done && o.t === t).length;
     if (!atRisk) break;
     alive *= 1 - finished / atRisk;
     curve.push([t, 1 - alive]);
-    if (half == null && alive <= 0.5) half = t;
+    if (half == null && alive <= 0.5) { half = t; halfAtRisk = atRisk; }
   }
   const by = (w) => { let v = 0; for (const [t, f] of curve) { if (t <= w) v = f; else break; } return v; };
   const longest = obs.length ? Math.max(...obs.map((o) => o.t)) : 0;
   return { units: obs.length, finished: obs.filter((o) => o.done).length, halfByDay: obs.length >= MIN_SHARE ? half : null,
-    shareBy: Object.fromEntries(WINDOWS.map((w) => [w, obs.length >= MIN_SHARE && longest >= w ? round(by(w)) : null])) };
+    shareBy: Object.fromEntries(WINDOWS.map((w) => [w, obs.length >= MIN_SHARE && longest >= w ? round(by(w)) : null])),
+    // The whole curve, for drawing: [day, share finished by that day]. Empty when there are too few units to say.
+    curve: obs.length >= MIN_SHARE ? curve.map(([t, f]) => [t, round(f)]) : [], longestDays: longest,
+    // How many units were still being followed on the day half had finished. A small number means the half day rests on very few units.
+    halfAtRisk,
+    // The last day on which at least MIN_FOLLOWED units were still being followed. Past it the curve rests on a handful of units.
+    followedTo: obs.length >= MIN_FOLLOWED ? obs.map((o) => o.t).sort((x, y) => y - x)[MIN_FOLLOWED - 1] : 0 };
 }
 
 function within(pairs, asOf) {
@@ -246,7 +253,7 @@ export function run(definition, units, asOf) {
     asOf, units: rows.length,
     measuredSteps: measured.map((i) => steps[i].id), unmeasuredSteps: steps.filter((_, i) => !has[i]).map((s) => s.id),
     headline: { from: steps[firstStep].id, to: steps[lastStep].id, label: steps[firstStep].label + ' to ' + steps[lastStep].label.toLowerCase(), finished: total.length, medianDays: median(total), p90Days: pct(total, 0.9),
-      halfByDay: whole.halfByDay, shareBy: whole.shareBy },
+      halfByDay: whole.halfByDay, shareBy: whole.shareBy, curve: whole.curve, longestDays: whole.longestDays, halfAtRisk: whole.halfAtRisk, followedTo: whole.followedTo },
     inProgress: wip.length, stuckUnits: wip.filter((r) => now - r.days[r.at] > STUCK_AFTER).length,
     stations, handoffs, stuck, byZip: group('zip'), byCrew: rows.some((r) => r.crew) ? group('crew') : [],
     weeks: [...weeks.values()].sort((a, b) => a.week.localeCompare(b.week)),

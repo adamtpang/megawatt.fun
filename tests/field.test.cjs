@@ -132,3 +132,30 @@ test('a loaded file is measured as of its own latest date, so nothing in it is i
   for (const u of r.stuck) assert.ok(u.days >= 0);
   assert.equal(r.inProgress, 2, 'the two units without a final inspection are still in progress, not dropped as future');
 });
+
+test('the finish curve rises to the headline, and one ZIP code alone is measured the same way', async () => {
+  const C = await import(require('node:url').pathToFileURL(root('web/lib/field-core.mjs')).href);
+  const def = JSON.parse(fs.readFileSync(root('data/field/processes/austin-tx.v1.json'), 'utf8'));
+  const table = JSON.parse(fs.readFileSync(root('data/field/austin-tx.units.json'), 'utf8'));
+  const units = C.unitsFromTable(table), city = C.run(def, units, table.asOf).headline;
+  assert.ok(city.curve.length > 10);
+  for (let i = 1; i < city.curve.length; i++) { assert.ok(city.curve[i][0] > city.curve[i - 1][0], 'days go up'); assert.ok(city.curve[i][1] >= city.curve[i - 1][1], 'the share finished never falls'); }
+  const atHalf = city.curve.find((p) => p[0] === city.halfByDay), before = city.curve.filter((p) => p[0] < city.halfByDay).pop();
+  assert.ok(atHalf[1] >= 0.5 && before[1] < 0.5, 'the half day is the first day the curve reaches one half');
+  assert.ok(city.halfAtRisk >= 100, 'the city figure rests on many installs still being followed');
+  let total = 0;
+  for (const z of new Set(units.map((u) => u.zip))) {
+    const own = units.filter((u) => u.zip === z), r = C.run(def, own, table.asOf);
+    assert.equal(r.units, own.length); total += r.units;
+    assert.ok(r.headline.finished <= r.units && r.headline.halfAtRisk <= r.units);
+    if (r.headline.halfByDay != null) assert.ok(r.headline.halfAtRisk >= 1 && r.headline.halfByDay <= r.headline.longestDays);
+  }
+  assert.equal(total, units.length, 'every install is in exactly one ZIP code group');
+  assert.ok(city.followedTo > city.halfByDay && city.followedTo <= city.longestDays, 'the curve is followed past the half day');
+  const tail = C.timeToFinish(Array.from({ length: 20 }, (_, i) => [0, i < 6 ? 10 + i : null]), 100);
+  assert.equal(tail.followedTo, 100, 'fourteen still waiting at day 100, so the curve can be drawn that far');
+  assert.equal(C.timeToFinish([[0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 50]], 60).followedTo, 6, 'five units are still followed on day 6, four on day 7');
+  const few = C.timeToFinish([[0, 5], [0, 6], [0, null]], 30);
+  assert.deepEqual(few.curve, [], 'no curve from a handful of units');
+  assert.equal(few.halfByDay, null);
+});

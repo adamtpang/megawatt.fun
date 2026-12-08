@@ -28,7 +28,6 @@ scripts/
 .github/
 tests/
 analysis/
-interviews/
 
 # Private local agent transcripts (never commit or deploy)
 docs/grokbot/

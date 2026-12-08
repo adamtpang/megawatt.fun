@@ -1,9 +1,8 @@
 // Builds the link preview card (og.png, 1200x630) and the home screen icon (apple-touch-icon.png, 180x180).
 // Run from the repo root: node scripts/make-og.mjs
 //
-// The card shows the field line: the seven stations of an Austin install, the three that public permit records can
-// measure, and the headline number, all computed by web/lib/field-core.mjs from data/field. Rerun after the data changes.
-// Stations drawn as dashed outlines are assumed steps with no public date; they are not Base Power's own process.
+// The card asks the front page's question and answers it: the city's headline number and one tile per ZIP code that has
+// a day count, all computed by web/lib/field-core.mjs from data/field. Rerun after the data changes.
 //
 // No dependencies: it writes the card as HTML (scripts/og/card.html, kept so the source of the PNG can be read) and
 // asks a local Chromium browser (Edge or Chrome, or the path in $OG_BROWSER) to screenshot it.
@@ -27,18 +26,25 @@ const dateLabel = date.toLocaleDateString('en-US', { month: 'short', day: 'numer
 const C = { bg: '#1e4d2b', line: '#ffffff', charge: '#b2dd79', run: '#ed6c30', small: '#d8d7d5' };
 const W = 1200, H = 630, M = 64;
 
-// The line: one box per station. A measured station is filled and shows how many units reached it; an assumed one is an outline.
-const gap = 10, bw = (W - M * 2 - gap * (r.stations.length - 1)) / r.stations.length, top = 372, bh = 132;
-const stations = r.stations.map((s, i) => {
-  const x = M + i * (bw + gap), words = s.label.split(' '), mid = Math.ceil(words.length / 2);
-  const lines = words.length > 1 ? [words.slice(0, mid).join(' '), words.slice(mid).join(' ')] : [s.label];
+// One tile per ZIP code that has a day count, quickest first. The rule is the site's own (web/lib/zips.ts): at least 10
+// installs there have passed final inspection, and at least 5 were still being followed on the day half had passed.
+const all = unitsFromTable(table);
+const places = [...new Set(all.map((u) => u.zip))].filter((z) => z !== 'other' && table.zipShapes[z])
+  .map((z) => ({ zip: z, h: run(definition, all.filter((u) => u.zip === z), table.asOf).headline }))
+  .filter((p) => p.h.halfByDay != null && p.h.finished >= 10 && p.h.halfAtRisk >= 5)
+  .sort((x, y) => x.h.halfByDay - y.h.halfByDay || x.zip.localeCompare(y.zip));
+if (places.length < 4) throw new Error('Too few ZIP codes have a day count to draw the card.');
+const gap = 10, bw = (W - M * 2 - gap * (places.length - 1)) / places.length, top = 392, bh = 124;
+const stations = places.map((p, i) => {
+  const x = M + i * (bw + gap), slow = p.h.halfByDay > r.headline.halfByDay;
   return `<g transform="translate(${x.toFixed(1)} ${top})">
-<rect width="${bw.toFixed(1)}" height="${bh}" rx="12" fill="${s.measured ? C.charge : 'none'}" stroke="${s.measured ? C.charge : C.small}" stroke-opacity="${s.measured ? 1 : 0.5}" stroke-width="2" ${s.measured ? '' : 'stroke-dasharray="6 6"'}/>
-<text x="14" y="28" font-size="15" fill="${s.measured ? C.bg : C.small}" opacity="${s.measured ? 0.75 : 0.8}">${i + 1}</text>
-${lines.map((l, k) => `<text x="14" y="${56 + k * 21}" font-size="17" font-weight="600" fill="${s.measured ? C.bg : C.small}">${l}</text>`).join('')}
-${s.measured ? `<text x="14" y="${bh - 16}" font-size="26" font-weight="600" fill="${C.bg}">${s.reached.toLocaleString('en-US')}</text>` : ''}
+<rect width="${bw.toFixed(1)}" height="${bh}" rx="12" fill="${slow ? 'none' : C.charge}" stroke="${slow ? C.small : C.charge}" stroke-opacity="${slow ? 0.6 : 1}" stroke-width="2"/>
+<text x="${(bw / 2).toFixed(1)}" y="30" text-anchor="middle" font-size="16" font-weight="500" fill="${slow ? C.small : C.bg}">${p.zip}</text>
+<text x="${(bw / 2).toFixed(1)}" y="80" text-anchor="middle" font-size="42" font-weight="600" fill="${slow ? '#fff' : C.bg}">${p.h.halfByDay}</text>
+<text x="${(bw / 2).toFixed(1)}" y="104" text-anchor="middle" font-size="15" fill="${slow ? C.small : C.bg}">days</text>
 </g>`;
-}).join('\n');
+}).join(String.fromCharCode(10));
+const rowLabel = `<text x="${M}" y="${top - 16}" font-size="18" fill="${C.small}">By ZIP code. Filled: quicker than the city or the same.</text>`;
 
 const font = (w) => `@font-face { font-family: "Instrument Sans"; src: url("${pathToFileURL(join(ROOT, `fonts/instrument-sans-latin-${w}-normal.woff2`))}") format("woff2"); font-weight: ${w}; }`;
 const card = `<!doctype html>
@@ -49,7 +55,7 @@ ${font(400)} ${font(500)} ${font(600)}
 html, body { margin: 0; width: ${W}px; height: ${H}px; overflow: hidden; background: ${C.bg}; }
 body { position: relative; font-family: "Instrument Sans", sans-serif; color: #fff; }
 .site { position: absolute; left: ${M}px; top: 48px; font-size: 28px; font-weight: 500; color: ${C.small}; }
-h1 { position: absolute; left: ${M}px; top: 96px; margin: 0; width: 700px; font-size: 58px; line-height: 1.06; font-weight: 600; letter-spacing: -0.5px; }
+h1 { position: absolute; left: ${M}px; top: 96px; margin: 0; width: 640px; font-size: 54px; line-height: 1.06; font-weight: 600; letter-spacing: -0.5px; }
 .big { position: absolute; right: ${M}px; top: 84px; text-align: right; }
 .big b { display: block; font-size: 168px; line-height: 0.95; font-weight: 600; letter-spacing: -5px; color: ${C.charge}; }
 .big span { display: block; margin-top: 6px; font-size: 22px; line-height: 1.25; color: #fff; }
@@ -58,9 +64,10 @@ svg { position: absolute; left: 0; top: 0; font-family: "Instrument Sans", sans-
 </style></head>
 <body>
 <div class="site">megawatt.fun</div>
-<h1>Every install, tracked like a unit on a factory line</h1>
-<div class="big"><b>${r.headline.halfByDay}</b><span>days for half of installs,<br>permit application to final inspection</span></div>
+<h1>How long does a home battery install take in your ZIP code?</h1>
+<div class="big"><b>${r.headline.halfByDay}</b><span>days for half of Austin installs,<br>permit application to final inspection</span></div>
 <svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">
+${rowLabel}
 ${stations}
 </svg>
 <div class="foot">${r.units.toLocaleString('en-US')} Austin installs from city permit records, ${dateLabel} · by Adam Pang · Not affiliated with Base Power</div>

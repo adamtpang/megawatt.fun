@@ -4,12 +4,13 @@ export type Step = { id: string; label: string; owner?: string | null; evidence?
 export type Definition = { id: string; version: number; name?: string; status?: string; steps: Step[] };
 export type Unit = { zip: string; crew?: string | null; events: Record<string, string> };
 export type Within = { eligible: number; done: number; share: number | null };
-export type Typical = { units: number; finished: number; halfByDay: number | null; shareBy: Record<number, number | null> };
+export type Curve = [number, number][];
+export type Typical = { units: number; finished: number; halfByDay: number | null; shareBy: Record<number, number | null>; curve: Curve; longestDays: number; halfAtRisk: number; followedTo: number };
 export type Group = { units: number; finished: number; open: number; stuck: number; oldestOpenDays: number | null; medianDays: number | null };
 export type FieldResult = {
   process: { id: string; version: number; name: string; fingerprint: string };
   asOf: string; units: number; measuredSteps: string[]; unmeasuredSteps: string[];
-  headline: { from: string; to: string; label: string; finished: number; medianDays: number | null; p90Days: number | null; halfByDay: number | null; shareBy: Record<number, number | null> };
+  headline: { from: string; to: string; label: string; finished: number; medianDays: number | null; p90Days: number | null; halfByDay: number | null; shareBy: Record<number, number | null>; curve: Curve; longestDays: number; halfAtRisk: number; followedTo: number };
   inProgress: number; stuckUnits: number;
   stations: { id: string; label: string; owner: string | null; evidence: string | null; measured: boolean; reached: number | null; waiting: number | null; waitingMedianAge: number | null; stuck: number | null }[];
   handoffs: { from: string; to: string; label: string; skipped: string[]; started: number; finished: number; median: number | null; p90: number | null; within: Record<number, Within>; typical: Typical }[];
