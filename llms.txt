@@ -1,10 +1,11 @@
 # megawatt.fun
 
-> The field line: every home battery install tracked like a unit on a factory line, built from the City of Austin's public permit records by Adam Pang. Independent. Not affiliated with or endorsed by Base Power.
+> How long a home battery install takes in each Austin ZIP code, and the field line behind it: every home battery install tracked like a unit on a factory line, built from the City of Austin's public permit records by Adam Pang. Independent. Not affiliated with or endorsed by Base Power.
 
 ## Start here
 
-- [The field line](https://megawatt.fun/): Seven stations from a customer signing to permission to operate. Public permit records measure three of them (permit applied for, permit issued, final inspection passed); the other four are assumed steps and are labelled that way. Shows time between stations, a ZIP code map, installs open longer than 90 days, and a loader for a CSV of your own.
+- [ZIP code lookup](https://megawatt.fun/): How long a Base Power home battery install takes from permit application to a passed final inspection, for Austin as a whole and for each ZIP code with 15 or more installs. Each ZIP code has its own page at megawatt.fun/<zip>, for example https://megawatt.fun/78704. A ZIP code gets a day count only when at least 10 installs there have passed inspection; otherwise the page says it is too early and shows the counts.
+- [How this works](https://megawatt.fun/how): The field line. Seven stations from a customer signing to permission to operate. Public permit records measure three of them (permit applied for, permit issued, final inspection passed); the other four are assumed steps and are labelled that way. Shows time between stations, installs open longer than 90 days, what the figures cannot tell you, and a loader for a CSV of your own.
 - [Permit clock](https://megawatt.fun/permits): The same Austin records as a report: how long Base Power's home battery permits take to be issued and to pass final inspection, by month and ZIP code. No addresses.
 - [Other tools](https://megawatt.fun/five): Five earlier tools on markets, utility programs, supply chain, financing and onboarding.
 - [About](https://megawatt.fun/about): Purpose, author, scope and independence.

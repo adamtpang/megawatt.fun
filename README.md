@@ -13,20 +13,21 @@ Base Power described [the software that runs its factory](https://www.basepowerc
 - **Data:** the City of Austin's open "Issued Construction Permits" data (dataset `3syk-w9eu`). 904 home battery permits issued to Base Power since 1 July 2026, as of 30 November 2026.
 - **What public records can measure:** three of the seven stations (permit applied for, permit issued, final inspection passed). The other four are assumed steps and are labelled that way on the page. They are not Base Power's own process.
 - **Privacy:** one row per install with a ZIP code and three dates. No street addresses, permit numbers or coordinates. ZIP codes with fewer than 15 installs are written as "other".
-- **The headline number** counts installs that are still waiting, not only the finished ones (a Kaplan-Meier estimate), so it does not look faster than it is.
+- **The headline number** counts installs that are still waiting, not only the finished ones (a Kaplan-Meier estimate), so it does not look faster than it is. A single ZIP code gets a day count only when at least 10 installs there have passed inspection and at least 5 were still being followed on that day; otherwise its page says it is too early.
 
 ## Pages
 
 | Page | What it is |
 | --- | --- |
-| [/](https://megawatt.fun/) | The field line: stations, handoff times, a ZIP map, the stuck list, and a loader for your own file |
+| [/](https://megawatt.fun/) | The front door: how long an install takes in your Austin ZIP code, on a map. Each ZIP code has its own link, such as [/78704](https://megawatt.fun/78704) |
+| [/how](https://megawatt.fun/how) | The field line: stations, handoff times, the stuck list, what the figures cannot tell you, and a loader for your own file |
 | [/permits](https://megawatt.fun/permits) | The same records as a report, by month and ZIP code |
 | [/five](https://megawatt.fun/five) | Five earlier tools (markets, utilities, supply chain, financing, onboarding) |
 | [/about](https://megawatt.fun/about) | Who built it, what it is not |
 
 ## Plug in your own data
 
-The homepage loads a CSV in the browser. Nothing is uploaded. One row per unit, one column per station date:
+The [how this works](https://megawatt.fun/how) page loads a CSV in the browser. Nothing is uploaded. One row per unit, one column per station date:
 
 ```csv
 unit_id,zip,crew,signed,site,applied,permit,installed,inspection,pto
