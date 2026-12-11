@@ -3,241 +3,6 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; /* shadcn init left this pointing at itself */
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --color-success: var(--success);
-  --color-success-solid: var(--success-solid);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-solid: var(--warning-solid);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-info: var(--info);
-  --color-info-solid: var(--info-solid);
-  --color-info-foreground: var(--info-foreground);
-  --color-tone-violet-bg: var(--tone-violet-bg);
-  --color-tone-violet-border: var(--tone-violet-border);
-  --color-tone-violet-fg: var(--tone-violet-fg);
-  --color-tone-violet-solid: var(--tone-violet-solid);
-  --color-tone-green-bg: var(--tone-green-bg);
-  --color-tone-green-border: var(--tone-green-border);
-  --color-tone-green-fg: var(--tone-green-fg);
-  --color-tone-green-solid: var(--tone-green-solid);
-  --color-tone-blue-bg: var(--tone-blue-bg);
-  --color-tone-blue-border: var(--tone-blue-border);
-  --color-tone-blue-fg: var(--tone-blue-fg);
-  --color-tone-blue-solid: var(--tone-blue-solid);
-  --color-tone-cyan-bg: var(--tone-cyan-bg);
-  --color-tone-cyan-border: var(--tone-cyan-border);
-  --color-tone-cyan-fg: var(--tone-cyan-fg);
-  --color-tone-cyan-solid: var(--tone-cyan-solid);
-  --color-tone-orange-bg: var(--tone-orange-bg);
-  --color-tone-orange-border: var(--tone-orange-border);
-  --color-tone-orange-fg: var(--tone-orange-fg);
-  --color-tone-orange-solid: var(--tone-orange-solid);
-  --color-tone-yellow-bg: var(--tone-yellow-bg);
-  --color-tone-yellow-border: var(--tone-yellow-border);
-  --color-tone-yellow-fg: var(--tone-yellow-fg);
-  --color-tone-yellow-solid: var(--tone-yellow-solid);
-  --color-hairline: var(--hairline);
-  --color-ai-from: var(--ai-from);
-  --color-ai-to: var(--ai-to);
-}
-
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-  --success: oklch(0.52 0.13 150);
-  --success-solid: oklch(0.53 0.15 150);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.55 0.12 75);
-  --warning-solid: oklch(0.76 0.15 75);
-  --warning-foreground: oklch(0.25 0.04 75);
-  --info: oklch(0.52 0.15 245);
-  --info-solid: oklch(0.52 0.16 245);
-  --info-foreground: oklch(0.985 0 0);
-  --tone-violet-bg: oklch(0.959 0.024 304.5);
-  --tone-violet-border: oklch(0.916 0.046 300.7);
-  --tone-violet-fg: oklch(0.405 0.227 284.0);
-  --tone-violet-solid: oklch(0.678 0.183 295.7);
-  --tone-green-bg: oklch(0.956 0.040 153.1);
-  --tone-green-border: oklch(0.927 0.064 153.2);
-  --tone-green-fg: oklch(0.414 0.092 159.4);
-  --tone-green-solid: oklch(0.718 0.165 158.1);
-  --tone-blue-bg: oklch(0.947 0.025 263.3);
-  --tone-blue-border: oklch(0.919 0.039 261.5);
-  --tone-blue-fg: oklch(0.373 0.124 261.7);
-  --tone-blue-solid: oklch(0.616 0.185 261.2);
-  --tone-cyan-bg: oklch(0.951 0.029 218.2);
-  --tone-cyan-border: oklch(0.920 0.046 217.0);
-  --tone-cyan-fg: oklch(0.435 0.078 222.9);
-  --tone-cyan-solid: oklch(0.655 0.121 222.8);
-  --tone-orange-bg: oklch(0.958 0.025 61.7);
-  --tone-orange-border: oklch(0.925 0.046 60.9);
-  --tone-orange-fg: oklch(0.408 0.106 50.9);
-  --tone-orange-solid: oklch(0.757 0.163 55.1);
-  --tone-yellow-bg: oklch(0.964 0.052 92.9);
-  --tone-yellow-border: oklch(0.942 0.082 92.3);
-  --tone-yellow-fg: oklch(0.465 0.095 87.2);
-  --tone-yellow-solid: oklch(0.763 0.157 84.4);
-  --hairline: oklch(0.952 0.003 264.5);
-  --ai-from: oklch(0.646 0.136 3.5);
-  --ai-to: oklch(0.62 0.171 259.4);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --success: oklch(0.78 0.15 152);
-  --success-solid: oklch(0.53 0.14 152);
-  --success-foreground: oklch(0.985 0 0);
-  --warning: oklch(0.82 0.14 80);
-  --warning-solid: oklch(0.75 0.15 78);
-  --warning-foreground: oklch(0.22 0.04 75);
-  --info: oklch(0.78 0.11 240);
-  --info-solid: oklch(0.52 0.16 245);
-  --info-foreground: oklch(0.985 0 0);
-  --tone-violet-bg: color-mix(in oklab, var(--tone-violet-solid) 14%, transparent);
-  --tone-violet-border: color-mix(in oklab, var(--tone-violet-solid) 28%, transparent);
-  --tone-violet-fg: oklch(0.86 0.09 295);
-  --tone-green-bg: color-mix(in oklab, var(--tone-green-solid) 14%, transparent);
-  --tone-green-border: color-mix(in oklab, var(--tone-green-solid) 28%, transparent);
-  --tone-green-fg: oklch(0.86 0.11 158);
-  --tone-blue-bg: color-mix(in oklab, var(--tone-blue-solid) 14%, transparent);
-  --tone-blue-border: color-mix(in oklab, var(--tone-blue-solid) 28%, transparent);
-  --tone-blue-fg: oklch(0.84 0.09 262);
-  --tone-cyan-bg: color-mix(in oklab, var(--tone-cyan-solid) 14%, transparent);
-  --tone-cyan-border: color-mix(in oklab, var(--tone-cyan-solid) 28%, transparent);
-  --tone-cyan-fg: oklch(0.86 0.08 222);
-  --tone-orange-bg: color-mix(in oklab, var(--tone-orange-solid) 14%, transparent);
-  --tone-orange-border: color-mix(in oklab, var(--tone-orange-solid) 28%, transparent);
-  --tone-orange-fg: oklch(0.86 0.09 58);
-  --tone-yellow-bg: color-mix(in oklab, var(--tone-yellow-solid) 14%, transparent);
-  --tone-yellow-border: color-mix(in oklab, var(--tone-yellow-solid) 28%, transparent);
-  --tone-yellow-fg: oklch(0.88 0.1 90);
-  --hairline: oklch(1 0 0 / 6%);
-  --ai-from: oklch(0.74 0.13 3.5);
-  --ai-to: oklch(0.72 0.15 259.4);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
-}
-/* megawatt.fun: the typeface, set plainly. The theme's --font-sans was not reaching the page, so text fell back to a serif. */
-:root { --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; }
-html, body { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif; }
-
-/* ==== Base Power design language (theme) ====
-   Copied from ../design/base-language/base-tokens.css, which was measured from basepowercompany.com on 2026-12-01.
-   It comes last so it overrides the neutral shadcn and Panelo values above. Edit the source file, then copy it here.
-   Measurements only: no Base logo, typeface files, photos or copy. megawatt.fun is not affiliated with Base Power. */
 /* Base Power design language as Tailwind v4 + shadcn tokens (light theme).
    Measured 2026-12-01 from basepowercompany.com (/, /pricing, /how-it-works, /compare, /get-started)
    at 1280px and 390px, from computed styles and Base's own :root custom properties.
@@ -431,3 +196,39 @@ html, body { font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans
 
 /* The typeface is loaded by next/font in layout.tsx, which gives it a generated family name. */
 html, body { font-family: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.2px; }
+
+/* ==== megawatt.fun's own additions (Shapeable pass, 2026-12-11) ====
+   Everything above is the one token set. The neutral shadcn and Panelo defaults that used to sit before it were
+   overridden by it on every page and are gone. Below: the few things the pages share that are not a colour or a size. */
+@theme inline {
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* The one loud figure on a screen (a day count). 96px on a desktop, 72px on a phone. */
+  --text-figure: var(--fs-figure); --text-figure--line-height: 1; --text-figure--letter-spacing: -0.03em; --text-figure--font-weight: 600;
+  --text-lede: 1.125rem; --text-lede--line-height: 1.5; --text-lede--letter-spacing: 0.2px; /* 18/27, the opening paragraph */
+  /* Display headings sit a touch tighter, as design/base-language/README.md allows for Instrument Sans. */
+  --text-display--letter-spacing: -0.01em;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h3--letter-spacing: -0.01em;
+}
+:root { --fs-figure: 6rem; --dur-press: 120ms; }
+@media (max-width: 767.98px) { :root { --fs-figure: 4.5rem; } }
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  ::selection { background: var(--bpc-color-green-20); color: var(--bpc-color-green-100); }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd, figcaption { text-wrap: pretty; }
+  /* Motion: one curve, two durations. Colour and fill ease over --dur-fast. A press lands in --dur-press. Nothing loops. */
+  :where(a, button, summary, input, label, svg [role="button"]) {
+    transition: color var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), fill var(--dur-fast) var(--ease-standard), scale var(--dur-press) var(--ease-standard);
+  }
+  :where(button, summary, label:has(input[type="file"])):active { scale: 0.98; }
+  /* A text link with no colour of its own turns brand green under the pointer. */
+  :where(a[href]):hover { color: var(--brand); }
+  :where(a, button, summary, input, [tabindex]):focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    :where(button, summary, label):active { scale: 1; }
+  }
+}
