@@ -18,7 +18,7 @@ export default function About() {
   return (
     <Page current="/about">
       <h1 className="text-display text-brand text-balance">About megawatt.fun</h1>
-      <p className="mt-4 max-w-[42rem] text-[1.125rem] leading-[1.5]">megawatt.fun tracks home battery installs like units on a factory line, using public permit records. It is an independent project by {AUTHOR.name}.</p>
+      <p className="mt-4 max-w-[42rem] text-lede">megawatt.fun tracks home battery installs like units on a factory line, using public permit records. It is an independent project by {AUTHOR.name}.</p>
 
       <div className="mt-8 space-y-4">
         <Panel className="p-5 sm:p-6" aria-labelledby="a-what">

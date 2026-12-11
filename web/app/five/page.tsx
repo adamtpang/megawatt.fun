@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
 import { Page } from "@/components/mw/site";
-import { Panel, Small } from "@/components/mw/ui";
+import { Small } from "@/components/mw/ui";
 import { count, loadPermits, longDate, whole } from "@/lib/permits";
-import { AUTHOR } from "@/lib/site";
+import { AUTHOR, OG_IMAGE } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/five" },
-  openGraph: { title: "megawatt.fun: five things that slow down a home battery company", url: "/five" },
+  openGraph: { title: "megawatt.fun: five things that slow down a home battery company", url: "/five", siteName: "megawatt.fun", type: "website", images: [OG_IMAGE] },
 };
 
 const CHAIN = [
@@ -45,58 +45,55 @@ export default function FiveTools() {
   return (
     <Page current="/five">
       <h1 className="max-w-[22ch] text-display text-brand text-balance">Five things that slow down a home battery company.</h1>
-      <div className="mt-5 max-w-[42rem] space-y-3 text-[1.125rem] leading-[1.5]">
+      <div className="mt-5 max-w-[42rem] space-y-3 text-lede">
         <p>A civilization advances by using more energy. Humanity sits at about 0.73 on the Kardashev scale, and the grid is one of the things holding it there: it is built for its busiest hour and sits part idle the rest. A battery on a home lets the same wires deliver more.</p>
         <p>So every home battery installed sooner is a small step up. Base Power is installing them fast, and five things slow that down. I built a working tool for each one, from public data.</p>
       </div>
       <Small className="mt-4">
-        Built by <a className="font-medium text-foreground underline underline-offset-2" href={AUTHOR.url}>{AUTHOR.name}</a>. Independent project. Not affiliated with or endorsed by Base Power. These are proofs of concept: Base has data I do not. <a className="underline underline-offset-2" href="/roadmap">How the 0.73 is worked out</a>.
+        Built by <a className="font-medium text-foreground underline underline-offset-2 hover:text-brand" href={AUTHOR.url}>{AUTHOR.name}</a>. Independent project. Not affiliated with or endorsed by Base Power. These are proofs of concept: Base has data I do not. <a className="underline underline-offset-2" href="/roadmap">How the 0.73 is worked out</a>.
       </Small>
 
-      <ol aria-label="How the five tools connect to the climb" className="mt-8 grid gap-2 md:grid-cols-4">
-        {CHAIN.map(([t, s], i) => (
-          <li key={t} className={i === 3 ? "rounded-xl bg-green-90 px-5 py-4 text-white" : "rounded-xl bg-card px-5 py-4"}>
-            <p className={i === 3 ? "text-label text-green-20 tabular-nums" : "text-label text-muted-foreground tabular-nums"}>{i + 1} of 4</p>
-            <p className="mt-1 text-body font-semibold">{t}</p>
-            <p className={i === 3 ? "mt-1 text-caption text-white/85" : "mt-1 text-caption text-muted-foreground"}>{s}</p>
-          </li>
-        ))}
-      </ol>
-
-      <ol className="mt-4 space-y-2">
+      {/* An index, not a dashboard: one ruled row per tool, the whole row is the link. */}
+      <ol className="mt-10 border-t border-border">
         {tools.map((t, i) => (
-          <li key={t.href}>
-            <a href={t.href} className="group block rounded-xl bg-card p-5 transition-shadow hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-90 sm:p-6">
+          <li key={t.href} className="border-b border-border">
+            <a href={t.href} className="group -mx-3 grid gap-x-8 gap-y-2 rounded-lg px-3 py-5 hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-90 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
               <div className="flex items-baseline gap-3">
                 <span className="text-small text-muted-foreground tabular-nums">{i + 1}</span>
-                <h2 className="text-h4 text-brand group-hover:underline group-hover:underline-offset-4">{t.title}</h2>
+                <h2 className="text-h4 text-brand underline-offset-4 group-hover:underline">{t.title}</h2>
               </div>
-              <div className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4">
-                <div className="rounded-lg bg-grey-5 px-4 py-3">
-                  <p className="text-label text-muted-foreground">Today</p>
-                  <p className="mt-1 text-small text-grey-80">{t.today}</p>
-                </div>
-                <div className="rounded-lg bg-green-5 px-4 py-3">
-                  <p className="text-label text-green-90">With this tool</p>
-                  <p className="mt-1 text-small text-green-100">{t.tool}</p>
-                </div>
+              <div className="max-w-[40rem] space-y-2 pl-6 text-small md:pl-0">
+                <p className="text-muted-foreground"><span className="font-medium text-foreground">Today.</span> {t.today}</p>
+                <p className="text-foreground"><span className="font-medium text-brand">With this tool.</span> {t.tool}</p>
+                <p className="text-caption text-muted-foreground">Why it matters for the climb: {t.why}</p>
               </div>
-              <p className="mt-3 text-caption text-muted-foreground">Why it matters for the climb: {t.why}</p>
             </a>
           </li>
         ))}
       </ol>
 
-      <Panel className="mt-4 p-5 sm:p-6" aria-labelledby="h-next">
+      <section className="mt-10 grid gap-x-8 gap-y-3 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]" aria-labelledby="h-chain">
+        <h2 id="h-chain" className="text-h4 text-brand">How the five tools connect to the climb</h2>
+        <ol aria-label="How the five tools connect to the climb" className="max-w-[40rem] divide-y divide-border border-y border-border text-small">
+          {CHAIN.map(([t, s], i) => (
+            <li key={t} className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-3 py-2.5">
+              <span className="text-caption leading-[21px] text-muted-foreground tabular-nums">{i + 1} of 4</span>
+              <span><span className="font-medium text-foreground">{t}</span><span className="block text-muted-foreground">{s}</span></span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-10 grid gap-x-8 gap-y-3 md:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]" aria-labelledby="h-next">
         <h2 id="h-next" className="text-h4 text-brand">Three things I would test on day one with Base's data</h2>
-        <ol className="mt-3 max-w-[42rem] list-decimal space-y-1.5 pl-5 text-small">
+        <ol className="max-w-[40rem] list-decimal space-y-1.5 pl-5 text-small">
           <li>Which missing item causes most of the back-and-forth between a customer signing and the permit application.</li>
           <li>What separates the permits that reach final inspection in 30 days from the ones still open at 90.</li>
           <li>Where on the grid one more battery is worth the most, down to the feeder.</li>
         </ol>
-      </Panel>
+      </section>
 
-      <Small className="mt-6">Every figure is public data or a labelled estimate, with its source on the tool's page. Base's numbers are Base's claims and are labelled that way.</Small>
+      <Small className="mt-10">Every figure is public data or a labelled estimate, with its source on the tool's page. Base's numbers are Base's claims and are labelled that way.</Small>
     </Page>
   );
 }

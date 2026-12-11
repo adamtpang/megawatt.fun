@@ -1,27 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/components/panelo-ui/lib/utils";
 import type { Curve } from "@/lib/field-types";
+import type { AustinMap as MapData } from "@/lib/map";
 import type { Place } from "@/lib/zips";
-
-type Shapes = Record<string, [number, number][][]>;
-type Points = Record<string, [number, number]>;
 
 const n = (v: number) => v.toLocaleString("en-US");
 const pct = (v: number | null) => (v == null ? "not yet known" : `${Math.round(v * 100)}%`);
 const longDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const zipFromPath = (path: string) => (path.match(/^\/(\d{5})\/?$/) || [])[1] ?? null;
 
-/** The front page: a question, one input, a map, and one card with the answer for the place you picked.
-    Each ZIP code has its own address (/78704), so a single finding can be linked. */
-export function ZipExplorer({ city, zips, shapes, points, asOf, initial, first, unnamed }: { city: Place; zips: Place[]; shapes: Shapes; points: Points; asOf: string; initial: string | null; first: string; unnamed: number }) {
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-90";
+const quiet = cn("inline-flex min-h-11 items-center rounded-md px-2 text-small font-medium text-muted-foreground hover:bg-card hover:text-foreground", focus);
+
+/** The front page: one loud answer, one input under it, and a map. The answer is the city's until a ZIP code is
+    picked, then it is that ZIP code's. Each ZIP code has its own address (/78704), so a single finding can be linked. */
+export function ZipExplorer({ city, zips, map, asOf, initial, first, unnamed }: { city: Place; zips: Place[]; map: MapData; asOf: string; initial: string | null; first: string; unnamed: number }) {
   const byZip = useMemo(() => new Map(zips.map((z) => [z.zip, z])), [zips]);
   const [zip, setZip] = useState<string | null>(initial);
   const [typed, setTyped] = useState(initial ?? first);
   const [problem, setProblem] = useState("");
   const [copied, setCopied] = useState(false);
+  const answer = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
 
   // The back and forward buttons move between places without reloading the page.
   useEffect(() => {
@@ -30,8 +33,18 @@ export function ZipExplorer({ city, zips, shapes, points, asOf, initial, first, 
     return () => window.removeEventListener("popstate", onPop);
   }, [byZip]);
 
+  // After a pick, the answer sits above the map: bring it back into view and tell a screen reader where it is.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    window.scrollTo({ top: 0 });
+    answer.current?.focus({ preventScroll: true });
+  }, [zip]);
+
   function go(next: string | null) {
-    setProblem(""); setCopied(false); setZip(next);
+    setProblem(""); setCopied(false);
+    if (next !== zip) moved.current = true;
+    setZip(next);
     if (next) setTyped(next);
     const path = next ? `/${next}` : "/";
     if (window.location.pathname !== path) window.history.pushState(null, "", path);
@@ -40,7 +53,7 @@ export function ZipExplorer({ city, zips, shapes, points, asOf, initial, first, 
   function lookUp(raw: string) {
     const z = raw.trim();
     if (!/^\d{5}$/.test(z)) return setProblem("Type a five-digit ZIP code, like 78704.");
-    if (!byZip.has(z)) return setProblem(shapes[z] ? `${z} has fewer than 15 installs on record, so it is not shown on its own.` : `${z} has no installs in these Austin records.`);
+    if (!byZip.has(z)) return setProblem(map.areas[z] ? `${z} has fewer than 15 installs on record, so it is not shown on its own.` : `${z} has no installs in these Austin records.`);
     go(z);
   }
   const random = () => { const others = zips.filter((z) => z.zip !== zip); go(others[Math.floor(Math.random() * others.length)].zip); };
@@ -49,85 +62,95 @@ export function ZipExplorer({ city, zips, shapes, points, asOf, initial, first, 
   const here = zip ? byZip.get(zip) ?? null : null;
 
   const form = (
-    <form className="flex flex-wrap items-start gap-2" onSubmit={(e) => { e.preventDefault(); lookUp(typed); }}>
+    <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); lookUp(typed); }}>
       <label className="min-w-0 flex-1">
-        <span className="sr-only">Austin ZIP code</span>
-        <input value={typed} onChange={(e) => setTyped(e.target.value)} inputMode="numeric" autoComplete="postal-code" maxLength={5} list="zip-list" placeholder="ZIP code" aria-describedby={problem ? "zip-problem" : undefined} aria-invalid={problem ? true : undefined}
-          className="h-12 w-full min-w-[9rem] rounded-md bg-card px-4 text-body tabular-nums ring-1 ring-inset ring-border placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-90" />
+        <span className="mb-1.5 block text-label text-muted-foreground">Austin ZIP code</span>
+        <input value={typed} onChange={(e) => setTyped(e.target.value)} inputMode="numeric" autoComplete="postal-code" maxLength={5} list="zip-list" placeholder="78704" aria-describedby="zip-problem" aria-invalid={problem ? true : undefined}
+          className={cn("h-12 w-full min-w-[8rem] rounded-md bg-card px-4 text-body tabular-nums ring-1 ring-inset ring-border placeholder:text-grey-60", focus)} />
       </label>
       <datalist id="zip-list">{zips.map((z) => <option key={z.zip} value={z.zip} />)}</datalist>
-      <button type="submit" className="h-12 rounded-md bg-primary px-5 text-body font-medium text-primary-foreground hover:bg-green-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-90">Look up</button>
-      <button type="button" onClick={random} className="h-12 rounded-md bg-card px-4 text-body font-medium ring-1 ring-inset ring-border hover:bg-grey-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-90">Random</button>
+      <button type="submit" className={cn("h-12 rounded-md bg-primary px-5 text-body font-medium text-primary-foreground hover:bg-green-5", focus)}>Look up</button>
+      <button type="button" onClick={random} className={cn(quiet, "h-12 px-3")}>Random</button>
       <p id="zip-problem" role="status" className={cn("w-full text-small", problem ? "text-orange-90" : "text-muted-foreground")}>{problem || "Or pick a ZIP code on the map."}</p>
     </form>
   );
 
   return (
-    <div className="mx-auto grid w-full max-w-[72rem] flex-1 gap-x-10 gap-y-6 px-4 pb-8 pt-6 sm:px-8 lg:min-h-[calc(100svh-var(--header-h)-9rem)] lg:grid-cols-[27rem_minmax(0,1fr)] lg:items-center lg:pt-8">
-      <div className={cn("min-w-0", here && "order-2 lg:order-none")}>
+    <div className="mx-auto grid w-full max-w-[72rem] flex-1 gap-x-12 gap-y-8 px-4 pb-8 pt-8 sm:px-8 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)] lg:items-start lg:pt-14">
+      <div className="min-w-0">
         {here ? (
-          <section aria-labelledby="h-place" className="rounded-xl bg-card p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <button type="button" onClick={() => go(null)} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-small font-medium text-muted-foreground hover:bg-grey-5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-green-90">
+          <section aria-labelledby="h-place">
+            <div className="-mt-2 flex items-center justify-between gap-3">
+              <button type="button" onClick={() => go(null)} className={cn(quiet, "-ml-2 gap-1")}>
                 <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>All of Austin
               </button>
-              <button type="button" onClick={copy} className="inline-flex min-h-11 items-center rounded-md px-2 text-small font-medium text-muted-foreground hover:bg-grey-5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-green-90" aria-live="polite">{copied ? "Link copied" : "Copy link"}</button>
+              <button type="button" onClick={copy} className={cn(quiet, "-mr-2")} aria-live="polite">{copied ? "Link copied" : "Copy link"}</button>
             </div>
-            <p className="mt-2 text-label text-muted-foreground">ZIP code {here.zip}, Austin</p>
-            <h1 id="h-place" className="mt-1 text-brand">
-              {here.halfByDay != null ? (<><span className="text-display tabular-nums">{here.halfByDay}</span> <span className="text-h4">days</span></>) : <span className="text-h4">Too early to say</span>}
+            <p className="mt-3 text-h4 text-foreground">ZIP code {here.zip}, Austin</p>
+            <h1 id="h-place" ref={answer} tabIndex={-1} className="mt-3 text-brand outline-none">
+              {here.halfByDay != null ? (<><span className="text-figure tabular-nums">{here.halfByDay}</span> <span className="text-h4">days</span></>) : <span className="block text-h3">Too early to say</span>}
             </h1>
-            <p className="mt-2 text-small">
+            <p className="mt-3 max-w-[32rem] text-body">
               {here.halfByDay != null
                 ? `Half of the home battery installs here pass the city's final inspection within ${here.halfByDay} days of the permit application.`
                 : `${n(here.finished)} of the ${n(here.units)} installs here have passed final inspection so far. The records are not yet enough to put a reliable day count on this ZIP code.`}
+              {" "}<Compare here={here} city={city} />
             </p>
-            <Compare here={here} city={city} />
-            <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-border py-4">
+            <dl className="mt-6 grid grid-cols-3 gap-3 border-y border-border py-4">
               {[["Installs", n(here.units)], ["Passed inspection", n(here.finished)], ["Still waiting", n(here.waiting)]].map(([k, v]) => (
-                <div key={k}><dt className="text-label text-muted-foreground">{k}</dt><dd className="mt-1 text-[1.5rem] leading-7 font-semibold text-brand tabular-nums">{v}</dd></div>
+                <div key={k}><dt className="text-label text-muted-foreground">{k}</dt><dd className="mt-1 text-h4 text-brand tabular-nums">{v}</dd></div>
               ))}
             </dl>
             <FinishChart here={here} city={city} />
-            <ul className="mt-4 space-y-1.5 text-small">
-              <li>Permit issued: {here.permitDay != null ? `half within ${here.permitDay} days of applying` : "too few to say"} (city: {city.permitDay} days).</li>
-              <li>Through final inspection within 60 days: {pct(here.share60)} (city: {pct(city.share60)}).</li>
-              <li>{here.stuck > 0 ? `${n(here.stuck)} of the ${n(here.waiting)} waiting have been open more than 90 days.` : "None have been open more than 90 days."}</li>
+            <ul className="mt-5 divide-y divide-border border-y border-border text-small">
+              <li className="py-2.5">Permit issued: {here.permitDay != null ? `half within ${here.permitDay} days of applying` : "too few to say"} (city: {city.permitDay} days).</li>
+              <li className="py-2.5">Through final inspection within 60 days: {pct(here.share60)} (city: {pct(city.share60)}).</li>
+              <li className="py-2.5">{here.stuck > 0 ? <>{n(here.stuck)} of the {n(here.waiting)} waiting have been open <span className="font-medium text-orange-90">more than 90 days</span>.</> : "None have been open more than 90 days."}</li>
             </ul>
-            {here.units < 40 && <p className="mt-4 rounded-lg bg-grey-5 px-4 py-3 text-small">{n(here.units)} installs is a small number. A few slow or quick ones move these figures a lot, so read them as a rough guide.</p>}
-            <div className="mt-5">{form}</div>
+            {here.units < 40 && <p className="mt-4 max-w-[32rem] text-small text-muted-foreground">{n(here.units)} installs is a small number. A few slow or quick ones move these figures a lot, so read them as a rough guide.</p>}
+            <div className="mt-8 max-w-[30rem]">{form}</div>
           </section>
         ) : (
           <section aria-labelledby="h-ask">
-            <h1 id="h-ask" className="text-display text-brand text-balance">How long does a home battery install take in your ZIP code?</h1>
-            <p className="mt-4 max-w-[30rem] text-[1.125rem] leading-[1.5]">From permit application to a passed final inspection, for {n(city.units)} Base Power installs in Austin. Counted from the city's public permit records.</p>
-            <div className="mt-6 max-w-[30rem]">{form}</div>
-            <p className="mt-5 max-w-[30rem] text-small text-muted-foreground">
-              Across Austin, half pass final inspection within <strong className="font-semibold text-foreground">{city.halfByDay} days</strong>. {n(city.waiting)} are still waiting, {n(city.stuck)} of them for more than 90 days.
-            </p>
+            <h1 id="h-ask" ref={answer} tabIndex={-1} className="max-w-[26rem] text-h4 text-foreground outline-none">How long does a home battery install take in your ZIP code?</h1>
+            {city.halfByDay != null ? (
+              <>
+                <p className="mt-4 flex flex-wrap items-baseline gap-x-3 text-brand">
+                  <span className="text-figure tabular-nums">{city.halfByDay}</span>
+                  <span className="text-h4">days, across Austin</span>
+                </p>
+                <p className="mt-3 max-w-[32rem] text-body">
+                  Half of the {n(city.units)} Base Power installs in Austin pass the city's final inspection within {city.halfByDay} days of the permit application. {n(city.waiting)} are still waiting, {n(city.stuck)} of them for <span className="font-medium text-orange-90">more than 90 days</span>.
+                </p>
+              </>
+            ) : (
+              <p className="mt-4 max-w-[32rem] text-body">{n(city.units)} Base Power installs are on record in Austin. It is too early to say how long half of them take to pass final inspection.</p>
+            )}
+            <div className="mt-7 max-w-[30rem]">{form}</div>
           </section>
         )}
-        <p className="mt-5 max-w-[30rem] text-caption text-muted-foreground">
-          Records as of {longDate(asOf)}. Independent project by Adam Pang, not affiliated with or endorsed by Base Power or the City of Austin. <a className="underline underline-offset-2 hover:text-foreground" href="/how">How this works, and what it cannot tell you</a>.
+        <p className="mt-6 max-w-[32rem] border-t border-border pt-4 text-caption text-muted-foreground">
+          Records as of {longDate(asOf)}, counted from the City of Austin's public permit records. Independent project by Adam Pang, not affiliated with or endorsed by Base Power or the City of Austin. <a className="underline underline-offset-2 hover:text-foreground" href="/how">How this works, and what it cannot tell you</a>.
         </p>
       </div>
 
-      <div className={cn("min-w-0", here && "order-1 lg:order-none")}>
-        <AustinMap zips={zips} shapes={shapes} points={points} selected={zip} onPick={go} compact={!!here} />
-        <p className="mt-2 text-caption text-muted-foreground">Darker means more installs. Grey ZIP codes have fewer than 15{unnamed ? `, ${n(unnamed)} installs in all` : ""}, and are not shown on their own. Outlines: US Census Bureau.</p>
+      <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+        <AustinMap zips={zips} map={map} selected={zip} onPick={go} />
+        <p className="mt-3 max-w-[32rem] text-caption text-muted-foreground">Darker means more installs. Grey ZIP codes have fewer than 15{unnamed ? `, ${n(unnamed)} installs in all` : ""}, and are not shown on their own. Outlines: US Census Bureau.</p>
       </div>
     </div>
   );
 }
 
+/** One clause of context: this place against the city. */
 function Compare({ here, city }: { here: Place; city: Place }) {
-  if (here.halfByDay == null || city.halfByDay == null) return <p className="mt-2 text-small text-muted-foreground">Across Austin the figure is {city.halfByDay ?? "not yet known"} days.</p>;
+  if (here.halfByDay == null || city.halfByDay == null) return <span className="text-muted-foreground">Across Austin the figure is {city.halfByDay ?? "not yet known"} days.</span>;
   const gap = here.halfByDay - city.halfByDay;
   return (
-    <p className="mt-2 text-small text-muted-foreground">
+    <span className="text-muted-foreground">
       Across Austin it is {city.halfByDay} days.{" "}
       <strong className={cn("font-semibold", gap > 0 ? "text-orange-90" : "text-green-90")}>{gap === 0 ? "The same here." : `${Math.abs(gap)} days ${gap > 0 ? "slower" : "quicker"} here.`}</strong>
-    </p>
+    </span>
   );
 }
 
@@ -137,63 +160,56 @@ function FinishChart({ here, city }: { here: Place; city: Place }) {
   const x = (d: number) => L + (Math.min(d, maxDay) / maxDay) * (W - L - R), y = (s: number) => T + (1 - s) * (H - T - B);
   // A step line: the share holds until the next day on which an install finished, and stops where too few installs are left to follow.
   const line = (c: Curve, end: number) => {
-    let d = `M${x(0)} ${y(0)}`, last = 0;
-    for (const [t, s] of c) { if (t > maxDay) break; d += `H${x(t).toFixed(1)}V${y(s).toFixed(1)}`; last = s; }
-    return d + `H${x(Math.min(end, maxDay)).toFixed(1)}` + (last ? "" : "");
+    let d = `M${x(0)} ${y(0)}`;
+    for (const [t, s] of c) { if (t > maxDay) break; d += `H${x(t).toFixed(1)}V${y(s).toFixed(1)}`; }
+    return d + `H${x(Math.min(end, maxDay)).toFixed(1)}`;
   };
   if (!here.curve.length) return null;
   return (
-    <figure className="mt-5">
+    <figure className="mt-6">
       <figcaption className="text-label text-muted-foreground">Share through final inspection, by days since applying</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 block h-auto w-full" role="img" aria-label={`By day 60, ${pct(here.share60)} of installs in ${here.zip} had passed final inspection, against ${pct(city.share60)} across Austin.`}>
         {[0, 0.5, 1].map((s) => (
           <g key={s}>
             <line x1={L} x2={W - R} y1={y(s)} y2={y(s)} stroke="var(--bpc-color-grey-20)" strokeWidth="1" strokeDasharray={s === 0.5 ? "3 3" : undefined} />
-            <text x={L - 6} y={y(s) + 3.5} textAnchor="end" className="fill-grey-60 text-[10px]">{s * 100}%</text>
+            <text x={L - 6} y={y(s) + 3.5} textAnchor="end" className="fill-grey-80 text-[10px]">{s * 100}%</text>
           </g>
         ))}
-        {[0, 30, 60, 90, 120, 150].map((d) => <text key={d} x={x(d)} y={H - 6} textAnchor={d === 0 ? "start" : d === 150 ? "end" : "middle"} className="fill-grey-60 text-[10px]">{d === 0 ? "day 0" : d}</text>)}
-        <path d={line(city.curve, city.longestDays)} fill="none" stroke="var(--bpc-color-grey-40)" strokeWidth="1.5" />
+        {[0, 30, 60, 90, 120, 150].map((d) => <text key={d} x={x(d)} y={H - 6} textAnchor={d === 0 ? "start" : d === 150 ? "end" : "middle"} className="fill-grey-80 text-[10px]">{d === 0 ? "day 0" : d}</text>)}
+        <path d={line(city.curve, city.longestDays)} fill="none" stroke="var(--bpc-color-grey-60)" strokeWidth="1.5" />
         <path d={line(here.curve, here.longestDays)} fill="none" stroke="var(--bpc-color-green-90)" strokeWidth="2.25" strokeLinejoin="round" />
       </svg>
       <p className="mt-1 flex flex-wrap gap-x-4 text-caption text-muted-foreground">
-        <span><span className="mr-1.5 inline-block h-[3px] w-4 rounded-full bg-green-90 align-middle" />{here.zip}</span>
-        <span><span className="mr-1.5 inline-block h-[2px] w-4 rounded-full bg-grey-40 align-middle" />All of Austin</span>
+        <span><span className="mr-1.5 inline-block h-[3px] w-4 bg-green-90 align-middle" />{here.zip}</span>
+        <span><span className="mr-1.5 inline-block h-[2px] w-4 bg-grey-60 align-middle" />All of Austin</span>
         <span className="basis-full">Each line stops where fewer than 5 installs are still being followed.</span>
       </p>
     </figure>
   );
 }
 
-function AustinMap({ zips, shapes, points, selected, onPick, compact }: { zips: Place[]; shapes: Shapes; points: Points; selected: string | null; onPick: (zip: string) => void; compact: boolean }) {
+function AustinMap({ zips, map, selected, onPick }: { zips: Place[]; map: MapData; selected: string | null; onPick: (zip: string) => void }) {
   const byZip = new Map(zips.map((z) => [z.zip, z]));
-  const drawn = Object.keys(shapes);
-  const all = drawn.flatMap((z) => shapes[z].flat());
-  const lons = all.map((p) => p[0]), lats = all.map((p) => p[1]);
-  const W = 560, H = 520, pad = 8, midLat = (Math.min(...lats) + Math.max(...lats)) / 2, midLon = (Math.min(...lons) + Math.max(...lons)) / 2, k = Math.cos((midLat * Math.PI) / 180);
-  const s = Math.min((W - pad * 2) / ((Math.max(...lons) - Math.min(...lons)) * k), (H - pad * 2) / (Math.max(...lats) - Math.min(...lats)));
-  const x = (lon: number) => W / 2 + (lon - midLon) * k * s, y = (lat: number) => H / 2 - (lat - midLat) * s;
   const top = Math.max(...zips.map((z) => z.units), 1);
   const fill = (u: number) => `color-mix(in srgb, var(--bpc-color-green-90) ${Math.round(14 + 76 * Math.sqrt(u / top))}%, var(--bpc-color-white))`;
-  const path = (rings: [number, number][][]) => rings.map((ring) => "M" + ring.map((p) => `${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join("L") + "Z").join("");
   // Uncounted first, then counted, then the selected one, so the outline that matters sits on top.
-  const order = drawn.slice().sort((a, b) => (a === selected ? 2 : byZip.has(a) ? 1 : 0) - (b === selected ? 2 : byZip.has(b) ? 1 : 0));
+  const order = Object.keys(map.areas).sort((a, b) => (a === selected ? 2 : byZip.has(a) ? 1 : 0) - (b === selected ? 2 : byZip.has(b) ? 1 : 0));
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={cn("block w-full", compact ? "max-h-[42svh] lg:max-h-[calc(100svh-var(--header-h)-11rem)]" : "max-h-[60svh] lg:max-h-[calc(100svh-var(--header-h)-11rem)]")} role="group" aria-label="Map of Austin by ZIP code. Pick a ZIP code to see its figures.">
+    <svg viewBox={`0 0 ${map.w} ${map.h}`} className="block max-h-[62svh] w-full lg:max-h-[calc(100svh-var(--header-h)-10rem)]" role="group" aria-label="Map of Austin by ZIP code. Pick a ZIP code to see its figures.">
       {order.map((zip) => {
         const z = byZip.get(zip), on = zip === selected;
-        if (!z) return <path key={zip} d={path(shapes[zip])} fill="var(--bpc-color-grey-20)" stroke="var(--bpc-color-grey-5)" strokeWidth="1" strokeLinejoin="round"><title>{`${zip}: fewer than 15 installs`}</title></path>;
+        if (!z) return <path key={zip} d={map.areas[zip]} fill="var(--bpc-color-grey-20)" stroke="var(--bpc-color-grey-5)" strokeWidth="2" strokeLinejoin="round"><title>{`${zip}: fewer than 15 installs`}</title></path>;
         return (
-          <path key={zip} d={path(shapes[zip])} role="button" tabIndex={0} aria-label={`${zip}: ${z.units} installs`} aria-pressed={on}
+          <path key={zip} d={map.areas[zip]} role="button" tabIndex={0} aria-label={`${zip}: ${z.units} installs`} aria-pressed={on}
             onClick={() => onPick(zip)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(zip); } }}
-            fill={on ? "var(--bpc-color-green-20)" : fill(z.units)} stroke={on ? "var(--bpc-color-green-100)" : "var(--bpc-color-grey-5)"} strokeWidth={on ? 2.5 : 1} strokeLinejoin="round"
-            className="cursor-pointer outline-none hover:brightness-110 focus-visible:stroke-[var(--bpc-color-orange-60)] focus-visible:[stroke-width:3]">
+            fill={on ? "var(--bpc-color-green-20)" : fill(z.units)} stroke={on ? "var(--bpc-color-green-100)" : "var(--bpc-color-grey-5)"} strokeWidth={on ? 5 : 2} strokeLinejoin="round"
+            className="cursor-pointer outline-none hover:brightness-110 focus-visible:stroke-[var(--bpc-color-orange-60)] focus-visible:[stroke-width:6]">
             <title>{`${zip}: ${z.units} installs, ${z.waiting} still waiting`}</title>
           </path>
         );
       })}
-      {zips.filter((z) => points[z.zip]).map((z) => (
-        <text key={z.zip} x={x(points[z.zip][1])} y={y(points[z.zip][0]) + 3.5} textAnchor="middle" pointerEvents="none" className={cn("text-[10.5px] font-semibold", z.zip === selected ? "fill-green-100" : z.units / top > 0.28 ? "fill-white" : "fill-green-100")}>{z.zip}</text>
+      {zips.filter((z) => map.labels[z.zip]).map((z) => (
+        <text key={z.zip} x={map.labels[z.zip][0]} y={map.labels[z.zip][1] + 7} textAnchor="middle" pointerEvents="none" fontSize="21" className={cn("font-semibold", z.zip === selected ? "fill-green-100" : z.units / top > 0.28 ? "fill-white" : "fill-green-100")}>{z.zip}</text>
       ))}
     </svg>
   );
