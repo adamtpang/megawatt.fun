@@ -10,7 +10,7 @@ Base Power described [the software that runs its factory](https://www.basepowerc
 
 ## What it runs on
 
-- **Data:** the City of Austin's open "Issued Construction Permits" data (dataset `3syk-w9eu`). 904 home battery permits issued to Base Power since 1 July 2026, as of 30 November 2026.
+- **Data:** the City of Austin's open "Issued Construction Permits" data (dataset `3syk-w9eu`). 963 home battery permits issued to Base Power since 1 July 2026, as of 10 December 2026.
 - **What public records can measure:** three of the seven stations (permit applied for, permit issued, final inspection passed). The other four are assumed steps and are labelled that way on the page. They are not Base Power's own process.
 - **Privacy:** one row per install with a ZIP code and three dates. No street addresses, permit numbers or coordinates. ZIP codes with fewer than 15 installs are written as "other".
 - **The headline number** counts installs that are still waiting, not only the finished ones (a Kaplan-Meier estimate), so it does not look faster than it is. A single ZIP code gets a day count only when at least 10 installs there have passed inspection and at least 5 were still being followed on that day; otherwise its page says it is too early.
