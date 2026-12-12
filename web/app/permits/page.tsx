@@ -27,7 +27,7 @@ export default function Permits() {
   return (
     <Page current="/permits">
       <h1 className="text-display text-brand text-balance">Base Power's Austin permit clock.</h1>
-      <p className="mt-4 max-w-[42rem] text-[1.125rem] leading-[1.5]">
+      <p className="mt-4 max-w-[42rem] text-lede">
         Since July 2026 the City of Austin has issued {count(b.permits)} electrical permits to Base Power for home batteries. The city takes a median of {whole(b.step1.median)} days to issue one. After that, {share(w60)} pass final inspection within 60 days and {share(w90)} within 90.
       </p>
       <Small className="mt-3">

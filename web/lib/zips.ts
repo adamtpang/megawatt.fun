@@ -1,6 +1,7 @@
 import { MIN_FOLLOWED, run, unitsFromTable } from "./field-core.mjs";
 import { loadField } from "./field";
 import type { Curve, FieldResult } from "./field-types";
+import { drawMap } from "./map";
 
 /** What the front page says about one place: a ZIP code, or the whole city. Every figure comes from the same engine
     as the field line, run over that place's installs alone. */
@@ -13,7 +14,7 @@ export type Place = {
   halfByDay: number | null;   // day by which half pass final inspection, counting the ones still waiting
   permitDay: number | null;   // day by which half have their permit issued
   share60: number | null;     // share through final inspection within 60 days
-  curve: Curve;           // [day, share finished by that day], cut where fewer than 5 installs are still followed
+  curve: Curve;           // [day, share finished by that day, to three places], cut where fewer than 5 installs are still followed
   longestDays: number;    // the day the curve is drawn to: the last one with at least 5 installs still followed
 };
 
@@ -26,7 +27,7 @@ const solid = (r: FieldResult) => r.headline.finished >= MIN_FINISHED && r.headl
 const place = (zip: string, r: FieldResult): Place => ({
   zip, units: r.units, finished: r.headline.finished, waiting: r.inProgress, stuck: r.stuckUnits,
   halfByDay: solid(r) ? r.headline.halfByDay : null, permitDay: r.handoffs[0]?.typical.halfByDay ?? null, share60: r.headline.shareBy[60] ?? null,
-  curve: r.headline.curve.filter(([t]) => t <= r.headline.followedTo), longestDays: r.headline.followedTo,
+  curve: r.headline.curve.filter(([t]) => t <= r.headline.followedTo).map(([t, s]): [number, number] => [t, Math.round(s * 1000) / 1000]), longestDays: r.headline.followedTo,
 });
 
 // Read once per build.
@@ -37,7 +38,7 @@ function build() {
   // A ZIP code is shown when the public file names it (15 installs or more) and the Census outline for it was found.
   const names = [...new Set(units.map((u) => u.zip))].filter((z) => z !== "other" && table.zipShapes[z]).sort();
   const zips = names.map((z) => place(z, run(definition, units.filter((u) => u.zip === z), table.asOf) as FieldResult));
-  return { asOf: table.asOf, city: place("all", result), zips, shapes: table.zipShapes, points: table.zipPoints, source: table.source,
+  return { asOf: table.asOf, city: place("all", result), zips, map: drawMap(table.zipShapes, table.zipPoints), source: table.source,
     unnamed: units.filter((u) => !names.includes(u.zip)).length };
 }
 export const loadZips = () => (cache ??= build());

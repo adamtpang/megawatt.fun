@@ -347,6 +347,7 @@ input[type=range] { accent-color: var(--brand-foreground); }
 .btn-outline { background: transparent; border-color: var(--border-active); color: var(--grey-100); }
 .btn-outline:hover { background: transparent; border-color: var(--green-90); color: var(--green-90); }
 .btn-sm { min-height: 36px; padding: 6px 12px; font-size: var(--text-body-md); }
+@media (max-width: 767px) { .btn-sm { min-height: 44px; } } /* small buttons are still a full tap target on a phone */
 .btn:disabled, .btn[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
 
 /* Card. */

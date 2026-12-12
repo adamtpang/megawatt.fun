@@ -103,7 +103,10 @@ test('the public Austin file: agrees with the permit clock, and holds nothing be
   assert.equal(r.handoffs[0].median, CLOCK.base.step1.median);
   assert.equal(r.handoffs[0].p90, CLOCK.base.step1.p90);
   assert.equal(r.handoffs[1].median, CLOCK.base.step2Finished.median);
-  assert.equal(r.inProgress, CLOCK.open.total);
+  // The field line counts every install with no final inspection as still waiting. The permit clock counts a permit as open only
+  // when the city lists it as Active, so a permit in another status (one was "Under AE Review" on 10 Dec 2026) is waiting but not open.
+  assert.equal(r.inProgress, CLOCK.base.permits - CLOCK.base.step2Finished.n);
+  assert.ok(CLOCK.open.total <= r.inProgress, 'open permits are a subset of the installs still waiting');
   assert.equal(r.stuckUnits, CLOCK.open.buckets.find((b) => b.label.startsWith('Over')).n);
   for (const w of F.WINDOWS) assert.equal(r.handoffs[1].within[w].done, CLOCK.base.within[w].done, 'final within ' + w + ' days');
   assert.ok(r.headline.halfByDay > r.headline.medianDays, 'counting the units still waiting gives a longer, more honest wait than the finished ones alone');

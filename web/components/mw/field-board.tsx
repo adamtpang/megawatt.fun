@@ -7,6 +7,7 @@ import { cn } from "@/components/panelo-ui/lib/utils";
 import { latestDate, parseCsv, run, STUCK_AFTER, WINDOWS } from "@/lib/field-core.mjs";
 const longDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 import type { Definition, FieldResult } from "@/lib/field-types";
+import type { AustinMap as MapData } from "@/lib/map";
 
 /* The board an operator would look at: one number, the line of stations, the handoffs, the map and the stuck list.
    It is drawn on the server from public Austin records, so it reads with JavaScript off. With JavaScript on, a person
@@ -14,15 +15,13 @@ import type { Definition, FieldResult } from "@/lib/field-types";
    the page: nothing is uploaded. */
 
 type Source = { kind: "public" | "sample" | "file"; label: string };
-type Points = Record<string, [number, number]>;
-type Shapes = Record<string, [number, number][][]>;
 
 const n = (v: number) => v.toLocaleString("en-US");
 const d = (v: number | null) => (v == null ? "none yet" : `${Number.isInteger(v) ? v : v.toFixed(1)} days`);
 const pct = (v: number | null) => (v == null ? "not yet known" : `${Math.round(v * 100)}%`);
 const shortDate = (iso: string) => new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
-export function FieldBoard({ definition, initial, points, shapes, asOf }: { definition: Definition; initial: FieldResult; points: Points; shapes: Shapes; asOf: string }) {
+export function FieldBoard({ definition, initial, map, asOf }: { definition: Definition; initial: FieldResult; map: MapData; asOf: string }) {
   const [result, setResult] = useState(initial);
   const [source, setSource] = useState<Source>({ kind: "public", label: "Public Austin permit records" });
   const [errors, setErrors] = useState<string[]>([]);
@@ -64,7 +63,7 @@ export function FieldBoard({ definition, initial, points, shapes, asOf }: { defi
             onClick={() => fetch("/data/field/sample-units.csv").then((x) => x.text()).then((t) => load(t, { kind: "sample", label: "Made-up sample with crews (not real data)" }))}>
             Try the made-up sample
           </button>
-          {source.kind !== "public" ? <button type="button" className="min-h-11 rounded-md px-3 text-body font-medium underline underline-offset-2 hover:bg-grey-5" onClick={reset}>Back to public data</button> : null}
+          {source.kind !== "public" ? <button type="button" className="min-h-11 rounded-md px-3 text-body font-medium underline underline-offset-2 hover:bg-grey-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-90" onClick={reset}>Back to public data</button> : null}
         </div>
         {errors.length ? <ul className="mt-3 list-disc space-y-1 rounded-lg bg-orange-5 py-3 pl-8 pr-4 text-small text-orange-90" role="alert">{errors.map((e) => <li key={e}>{e}</li>)}</ul> : null}
         {source.kind === "sample" ? <Small className="mt-3">Every unit in this sample is invented. It is here to show the stations and the crew table that public records cannot fill.</Small> : null}
@@ -77,7 +76,7 @@ export function FieldBoard({ definition, initial, points, shapes, asOf }: { defi
         {h.halfByDay != null ? (
           <>
             <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
-              <span className="text-[4.5rem] leading-none font-semibold tracking-[-0.03em] text-green-20 tabular-nums sm:text-[6rem]">{h.halfByDay}</span>
+              <span className="text-figure text-green-20 tabular-nums">{h.halfByDay}</span>
               <span className="text-h4">days for half of all units</span>
             </p>
             <p className="mt-3 max-w-[42rem] text-small text-white/85">
@@ -96,22 +95,37 @@ export function FieldBoard({ definition, initial, points, shapes, asOf }: { defi
 
       <Panel aria-labelledby="h-line">
         <PanelHead id="h-line" title="The line" sub={`${r.process.name}, version ${r.process.version}. A station is counted only when the data has a date for it.`} />
-        <ol className="grid gap-2 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-4">
+        <p className="flex flex-wrap gap-x-5 gap-y-1 px-5 pt-4 text-caption text-muted-foreground sm:px-6">
+          <span className="inline-flex items-center gap-2"><Node measured />Measured from the data</span>
+          <span className="inline-flex items-center gap-2"><Node />Assumed step, no date for it</span>
+        </p>
+        {/* The line runs top to bottom at every width, so a phone and a desktop read it the same way. */}
+        <ol className="px-5 pb-2 pt-3 sm:px-6">
           {r.stations.map((s, i) => (
-            <li key={s.id} className={cn("rounded-lg p-4", s.measured ? "bg-grey-5" : "border border-dashed border-grey-40")}>
-              <p className="text-label text-muted-foreground">Station {i + 1}{s.owner ? ` · ${s.owner}` : ""}</p>
-              <p className={cn("mt-1 text-body font-semibold", s.measured ? "text-brand" : "text-grey-60")}>{s.label}</p>
-              {s.measured ? (
-                <dl className="mt-3 grid grid-cols-3 gap-2 text-caption text-muted-foreground">
-                  <div><dt>Reached</dt><dd className="text-[1.25rem] leading-7 font-semibold text-foreground tabular-nums">{n(s.reached ?? 0)}</dd></div>
-                  <div><dt>Waiting here</dt><dd className="text-[1.25rem] leading-7 font-semibold text-foreground tabular-nums">{n(s.waiting ?? 0)}</dd></div>
-                  <div><dt>Over {STUCK_AFTER} days</dt><dd className={cn("text-[1.25rem] leading-7 font-semibold tabular-nums", (s.stuck ?? 0) > 0 ? "text-orange-90" : "text-foreground")}>{n(s.stuck ?? 0)}</dd></div>
-                </dl>
-              ) : <p className="mt-3 text-caption text-grey-60">{source.kind === "public" ? "Assumed step. Public records have no date for it." : "No date for this step in the data shown."}</p>}
+            <li key={s.id} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-4">
+              <div className="flex flex-col items-center" aria-hidden="true">
+                <span className={cn("w-px flex-none basis-4", i === 0 ? "bg-transparent" : "bg-grey-40")} />
+                <Node measured={s.measured} />
+                <span className={cn("w-px flex-1", i === r.stations.length - 1 ? "bg-transparent" : "bg-grey-40")} />
+              </div>
+              <div className={cn("grid gap-x-6 gap-y-2 py-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center", i > 0 && "border-t border-border")}>
+                <div className="min-w-0">
+                  <p className="text-caption text-muted-foreground">Station {i + 1}{s.owner ? ` · ${s.owner}` : ""}</p>
+                  <p className={cn("text-body font-semibold", s.measured ? "text-brand" : "text-grey-80")}>{s.label}</p>
+                  {s.measured ? null : <p className="text-caption text-muted-foreground">{source.kind === "public" ? "Assumed step. Public records have no date for it." : "No date for this step in the data shown."}</p>}
+                </div>
+                {s.measured ? (
+                  <dl className="grid grid-cols-3 gap-x-4 text-caption text-muted-foreground md:w-[21rem]">
+                    <div><dt>Reached</dt><dd className="text-h4 text-foreground tabular-nums">{n(s.reached ?? 0)}</dd></div>
+                    <div><dt>Waiting here</dt><dd className="text-h4 text-foreground tabular-nums">{n(s.waiting ?? 0)}</dd></div>
+                    <div><dt>Over {STUCK_AFTER} days</dt><dd className={`text-h4 tabular-nums ${(s.stuck ?? 0) > 0 ? "text-orange-90" : "text-foreground"}`}>{n(s.stuck ?? 0)}</dd></div>
+                  </dl>
+                ) : null}
+              </div>
             </li>
           ))}
         </ol>
-        {r.unmeasuredSteps.length ? <div className="px-5 pb-5 sm:px-6 sm:pb-6"><Small>{r.unmeasuredSteps.length} of {r.stations.length} stations are dashed because this data has no date for them.{source.kind === "public" ? " Those are my assumption of how the line runs, not Base's own steps." : ""} A unit "waiting" at a station has reached it and has no date yet for the next measured one, so the wait covers any dashed stations in between.</Small></div> : null}
+        {r.unmeasuredSteps.length ? <div className="px-5 pb-5 sm:px-6 sm:pb-6"><Small>{r.unmeasuredSteps.length} of {r.stations.length} stations are open and dashed because this data has no date for them.{source.kind === "public" ? " Those are my assumption of how the line runs, not Base's own steps." : ""} A unit "waiting" at a station has reached it and has no date yet for the next measured one, so the wait covers any dashed stations in between.</Small></div> : null}
       </Panel>
 
       <Panel aria-labelledby="h-hand">
@@ -125,7 +139,7 @@ export function FieldBoard({ definition, initial, points, shapes, asOf }: { defi
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel aria-labelledby="h-map">
           <PanelHead id="h-map" title="Where the units are" sub="Austin by ZIP code. Darker green means more units. An orange outline means some have waited over 90 days." />
-          <div className="p-5 pt-3 sm:p-6 sm:pt-3"><ZipMap zips={r.byZip} points={points} shapes={shapes} /></div>
+          <div className="p-5 pt-3 sm:p-6 sm:pt-3"><ZipMap zips={r.byZip} map={map} /></div>
         </Panel>
         <Panel aria-labelledby="h-stuck">
           <PanelHead id="h-stuck" title="Look at these first" sub={`Units waiting over ${STUCK_AFTER} days at one station, grouped so no single home is pointed at.`} />
@@ -155,39 +169,38 @@ export function FieldBoard({ definition, initial, points, shapes, asOf }: { defi
   );
 }
 
+/** A station on the line. Filled: the data has a date for it. Open and dashed: an assumed step. */
+function Node({ measured = false }: { measured?: boolean }) {
+  return <span aria-hidden="true" className={cn("block size-3.5 flex-none rounded-full", measured ? "bg-green-90" : "border-[1.5px] border-dashed border-grey-60 bg-card")} />;
+}
+
 /** Austin by ZIP code: Census outlines shaded by the number of units. One shape per ZIP code, no streets and no homes. */
-function ZipMap({ zips, points, shapes }: { zips: FieldResult["byZip"]; points: Points; shapes: Shapes }) {
+function ZipMap({ zips, map }: { zips: FieldResult["byZip"]; map: MapData }) {
   const byZip = new Map(zips.map((z) => [z.zip, z]));
-  const drawn = Object.keys(shapes);
-  if (!drawn.length || !zips.some((z) => shapes[z.zip])) return <Small>This data has no ZIP codes that are on the Austin map.</Small>;
-  const all = drawn.flatMap((z) => shapes[z].flat());
-  const lons = all.map((p) => p[0]), lats = all.map((p) => p[1]);
-  const W = 520, H = 470, pad = 10, midLat = (Math.min(...lats) + Math.max(...lats)) / 2, midLon = (Math.min(...lons) + Math.max(...lons)) / 2, k = Math.cos((midLat * Math.PI) / 180);
-  const s = Math.min((W - pad * 2) / ((Math.max(...lons) - Math.min(...lons)) * k), (H - pad * 2) / (Math.max(...lats) - Math.min(...lats)));
-  const x = (lon: number) => W / 2 + (lon - midLon) * k * s, y = (lat: number) => H / 2 - (lat - midLat) * s;
-  const top = Math.max(...zips.filter((z) => shapes[z.zip]).map((z) => z.units), 1);
+  const drawn = Object.keys(map.areas);
+  if (!drawn.length || !zips.some((z) => map.areas[z.zip])) return <Small>This data has no ZIP codes that are on the Austin map.</Small>;
+  const top = Math.max(...zips.filter((z) => map.areas[z.zip]).map((z) => z.units), 1);
   const fill = (u: number) => `color-mix(in srgb, var(--bpc-color-green-90) ${Math.round(12 + 78 * Math.sqrt(u / top))}%, var(--bpc-color-white))`;
-  const path = (rings: [number, number][][]) => rings.map((ring) => "M" + ring.map((p) => `${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join("L") + "Z").join("");
   const other = byZip.get("other");
   // Counted ZIP codes are drawn last, so their outlines sit on top of the uncounted ones.
   const order = drawn.slice().sort((a, b) => (byZip.get(a)?.stuck ? 2 : byZip.has(a) ? 1 : 0) - (byZip.get(b)?.stuck ? 2 : byZip.has(b) ? 1 : 0));
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full rounded-lg bg-grey-5" role="img" aria-label={`Map of Austin by ZIP code, shaded by number of units. ${zips.filter((z) => z.stuck > 0 && shapes[z.zip]).length} ZIP codes have units waiting over 90 days.`}>
+      <svg viewBox={`0 0 ${map.w} ${map.h}`} className="block h-auto w-full rounded-lg bg-grey-5" role="img" aria-label={`Map of Austin by ZIP code, shaded by number of units. ${zips.filter((z) => z.stuck > 0 && map.areas[z.zip]).length} ZIP codes have units waiting over 90 days.`}>
         {order.map((zip) => {
           const z = byZip.get(zip);
           return (
-            <path key={zip} d={path(shapes[zip])} fill={z ? fill(z.units) : "var(--bpc-color-grey-20)"} stroke={z && z.stuck > 0 ? "var(--bpc-color-orange-60)" : "var(--bpc-color-white)"} strokeWidth={z && z.stuck > 0 ? 2 : 1} strokeLinejoin="round">
+            <path key={zip} d={map.areas[zip]} fill={z ? fill(z.units) : "var(--bpc-color-grey-20)"} stroke={z && z.stuck > 0 ? "var(--bpc-color-orange-60)" : "var(--bpc-color-white)"} strokeWidth={z && z.stuck > 0 ? 4 : 2} strokeLinejoin="round">
               <title>{z ? `${zip}: ${z.units} units, ${z.open} in progress, ${z.stuck} over 90 days` : `${zip}: fewer than 15 units`}</title>
             </path>
           );
         })}
-        {zips.filter((z) => points[z.zip] && shapes[z.zip]).map((z) => (
-          <text key={z.zip} x={x(points[z.zip][1])} y={y(points[z.zip][0])} textAnchor="middle" className={cn("text-[9.5px] font-semibold", z.units / top > 0.3 ? "fill-white" : "fill-green-100")}>
-            <tspan x={x(points[z.zip][1])}>{z.zip}</tspan><tspan x={x(points[z.zip][1])} dy="11" className="font-normal">{z.units}</tspan>
+        {zips.filter((z) => map.labels[z.zip]).map((z) => (
+          <text key={z.zip} x={map.labels[z.zip][0]} y={map.labels[z.zip][1]} textAnchor="middle" fontSize="20" className={cn("font-semibold", z.units / top > 0.3 ? "fill-white" : "fill-green-100")}>
+            <tspan x={map.labels[z.zip][0]}>{z.zip}</tspan><tspan x={map.labels[z.zip][0]} dy="23" className="font-normal">{z.units}</tspan>
           </text>
         ))}
-        <text x={W - 10} y={18} textAnchor="end" className="fill-grey-60 text-[10.5px]">north is up</text>
+        <text x={map.w - 20} y={38} textAnchor="end" fontSize="22" className="fill-grey-80">north is up</text>
       </svg>
       <Small className="mt-2">Grey areas are ZIP codes with fewer than 15 units{other ? `, ${other.units.toLocaleString("en-US")} units in all` : ""}. Their counts are not shown. Outlines are from the US Census Bureau.</Small>
     </div>
