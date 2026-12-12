@@ -77,7 +77,7 @@ body > main:not(.mw-full) h1 { margin-top: 0 !important; font-family: var(--mw-f
 .mw-note a { color: var(--mw-blue-text); }
 .mw-footer { box-sizing: border-box; max-width: 66rem; margin: 0 auto; padding: 0 1rem 2rem; font: 400 .75rem/1.34 var(--mw-font); letter-spacing: .32px; color: var(--mw-text-2); text-align: left; background: none; }
 .mw-footer nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding-top: .5rem; border-top: 1px solid var(--mw-border); }
-.mw-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; margin: 0; color: var(--mw-text-2); text-decoration: none; }
+.mw-footer a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; margin: 0; color: var(--mw-text-2); text-decoration: none; }
 .mw-footer a:hover { color: var(--mw-blue-text); text-decoration: underline; }
 .mw-footer p { margin: .25rem 0 0; max-width: 42rem; }
 main.mw-full + .mw-footer { max-width: none; }
@@ -127,6 +127,7 @@ main[data-wait]:not([data-ready]) > :not(h1):not(:has(h1)), main[data-wait]:not(
 body > main:not(.mw-full) h1 { color: #1e4d2b; font-weight: 600 !important; }
 @media (max-width: 767px) {
   .mw-header { height: 53px; padding: 0 0 0 1rem; }
+  .mw-name { min-height: 44px; } /* a full-height tap target on a phone */
   .mw-nav { top: 53px; }
   .mw-nav > ul { margin-left: 0; gap: 0; }
   .mw-nav a, .mw-nav button { height: 48px; padding: 0 16px; border-radius: 0; border-top: 1px solid var(--mw-border); }
