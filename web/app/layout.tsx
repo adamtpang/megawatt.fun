@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "megawatt.fun", type: "website", images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
   // The mark is drawn in public/icon.svg. The .ico (16, 32, 48) is the fallback for browsers that do not take an SVG.
-  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon.svg", type: "image/svg+xml", sizes: "any" }], apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }] },
+  icons: { icon: [{ url: "/favicon.ico?v=2", sizes: "48x48" }, { url: "/icon.svg?v=2", type: "image/svg+xml", sizes: "any" }], apple: [{ url: "/apple-touch-icon.png?v=2", sizes: "180x180" }] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
