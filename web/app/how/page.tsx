@@ -26,7 +26,7 @@ export default function How() {
   const lean: FieldResult = { ...result, headline: { ...result.headline, curve: [] }, handoffs: result.handoffs.map((x) => ({ ...x, typical: { ...x.typical, curve: [] } })) };
   const map = drawMap(table.zipShapes, table.zipPoints);
   return (
-    <Page>
+    <Page current="/how">
       <p className="mb-3 text-small"><a className="font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground" href="/">Back to the ZIP code map</a></p>
       <h1 className="max-w-[24ch] text-display text-brand text-balance">Every install, tracked like a unit on a factory line.</h1>
       <div className="mt-5 max-w-[42rem] space-y-3 text-lede">

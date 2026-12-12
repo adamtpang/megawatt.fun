@@ -169,7 +169,9 @@ test('design language: Carbon is vendored with no outside URLs, and every page h
     assert.ok(fs.existsSync(root('fonts/ibm-plex-sans-latin-' + w + '-normal.woff2')));
   }
   const header = /<!--mw-header-->[\s\S]*?<!--\/mw-header-->/.exec(fs.readFileSync(root('index.html'), 'utf8'))[0];
-  for (const href of ['/', '/permits', '/five', '/about']) assert.ok(header.includes('href="' + href + '"'), href); // the field line, the permit clock, the five earlier tools
+  for (const href of ['/markets', '/utilities', '/supplychain', '/financing', '/', '/about']) assert.ok(header.includes('href="' + href + '"'), href); // the five tools (Onboarding is the front door), then About
+  const footer = /<!--mw-footer-->[\s\S]*?<!--\/mw-footer-->/.exec(fs.readFileSync(root('index.html'), 'utf8'))[0];
+  for (const href of ['/permits', '/five']) assert.ok(footer.includes('href="' + href + '"'), href + ' stays linked from every page'); // the permit clock and the five-tools page
   const pages = fs.readdirSync(root('.')).filter((f) => f.endsWith('.html')).concat(fs.readdirSync(root('notes')).map((f) => 'notes/' + f).filter((f) => f.endsWith('.html')));
   let shared = 0;
   for (const f of pages) {

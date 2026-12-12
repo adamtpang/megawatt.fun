@@ -4,10 +4,22 @@
 
 ## Start here
 
-- [ZIP code lookup](https://megawatt.fun/): How long a Base Power home battery install takes from permit application to a passed final inspection, for Austin as a whole and for each ZIP code with 15 or more installs. Each ZIP code has its own page at megawatt.fun/<zip>, for example https://megawatt.fun/78704. A ZIP code gets a day count only when at least 10 installs there have passed inspection; otherwise the page says it is too early and shows the counts.
+- [Onboarding: ZIP code lookup](https://megawatt.fun/): The front door, and the "Onboarding" link in the site header. How long a Base Power home battery install takes from permit application to a passed final inspection, for Austin as a whole and for each ZIP code with 15 or more installs. Each ZIP code has its own page at megawatt.fun/<zip>, for example https://megawatt.fun/78704. A ZIP code gets a day count only when at least 10 installs there have passed inspection; otherwise the page says it is too early and shows the counts.
 - [How this works](https://megawatt.fun/how): The field line. Seven stations from a customer signing to permission to operate. Public permit records measure three of them (permit applied for, permit issued, final inspection passed); the other four are assumed steps and are labelled that way. Shows time between stations, installs open longer than 90 days, what the figures cannot tell you, and a loader for a CSV of your own.
 - [Permit clock](https://megawatt.fun/permits): The same Austin records as a report: how long Base Power's home battery permits take to be issued and to pass final inspection, by month and ZIP code. No addresses.
-- [Other tools](https://megawatt.fun/five): Five earlier tools on markets, utility programs, supply chain, financing and onboarding.
+
+## The other four tools
+
+The site header names five tools: Markets, Utilities, Supply chain, Financing and Onboarding (the ZIP code lookup above), then About.
+
+- [Markets](https://megawatt.fun/markets): Where to launch next. Every US state scored on one public-data scale.
+- [Utilities](https://megawatt.fun/utilities): The case to a utility. A one-page case built from a utility's own filed numbers (EIA-861).
+- [Supply chain](https://megawatt.fun/supplychain): What could stop the next install. Parts watched for lead time, price and US rules.
+- [Financing](https://megawatt.fun/financing): How much a lender would lend against one battery or a fleet. Generic inputs, not Base Power's numbers.
+- [All five tools](https://megawatt.fun/five): One page that describes the five and why they exist.
+
+## Site pages
+
 - [About](https://megawatt.fun/about): Purpose, author, scope and independence.
 - [Sources](https://megawatt.fun/sources): Where the figures come from.
 - [Contact](https://megawatt.fun/contact) and [Privacy](https://megawatt.fun/privacy).

@@ -44,14 +44,20 @@ for (const z of zips) {
   check(t.includes(`ZIP code ${z}, Austin`), `${z}.html does not name its ZIP code`);
 }
 
-// 3. Every page, React or older, carries the same four header links and the independence line.
-const HEADER = ["/", "/permits", "/five", "/about"];
+// 3. Every page, React or older, carries the same six header links (the five tools, then About), the same footer
+// links to the permit clock and the five-tools page, and the independence line.
+const HEADER = ["/markets", "/utilities", "/supplychain", "/financing", "/", "/about"], LABELS = ["Markets", "Utilities", "Supply chain", "Financing", "Onboarding", "About"];
+const FOOTER = ["/permits", "/five", "/about", "/sources", "/contact", "/privacy"];
 const walk = (dir, rel = "") => readdirSync(dir).flatMap((n) => statSync(join(dir, n)).isDirectory() ? walk(join(dir, n), rel + n + "/") : [rel + n]);
 const files = walk(DIST);
 for (const f of files.filter((f) => /^[^/]+\.html$/.test(f) && !/^(404|_not-found)\.html$/.test(f))) {
   const html = readFileSync(join(DIST, f), "utf8"), header = (html.match(/<header[\s\S]*?<\/header>/) || [""])[0];
   if (!header) continue; // a few standalone documents have no site header
   for (const href of HEADER) check(header.includes(`href="${href}"`), `${f}: header is missing ${href}`);
+  const labels = [...header.matchAll(/<nav[\s\S]*?<\/nav>/g)].map((m) => [...m[0].matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((a) => a[1]).join(" | "));
+  check(labels.length > 0 && labels.every((l) => l === LABELS.join(" | ")), `${f}: header reads "${labels[0]}", not the five tools then About`);
+  const footer = (html.match(/<footer[\s\S]*?<\/footer>/g) || []).pop() || "";
+  for (const href of FOOTER) check(footer.includes(`href="${href}"`), `${f}: footer is missing ${href}`);
   check(/Not affiliated|not affiliated/.test(html), `${f}: independence line is missing`);
 }
 

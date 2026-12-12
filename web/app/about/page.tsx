@@ -26,7 +26,7 @@ export default function About() {
           <div className={body}>
             <p>Base Power published <a className={a} href={FACTORY_POST}>how it built the software that runs its factory</a>: a recipe, units moving through stations, and evidence for every step. I wanted to see how far the same idea goes once a battery leaves the factory.</p>
             <p>So <a className={a} href="/">the field line</a> treats each home as a unit and each step to a working battery as a station. It runs on the City of Austin's open permit records, and it can read a file of real install data in the same format.</p>
-            <p>The <a className={a} href="/permits">permit clock</a> is the same records as a report. <a className={a} href="/five">Other tools</a> are five earlier experiments on problems a home battery company faces.</p>
+            <p>The <a className={a} href="/permits">permit clock</a> is the same records as a report. <a className={a} href="/five">The five tools</a> named in the header each take one problem a home battery company faces. This one, onboarding, is the newest.</p>
           </div>
         </Panel>
 

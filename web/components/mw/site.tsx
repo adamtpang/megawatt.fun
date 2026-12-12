@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
-import { cn } from "@/components/panelo-ui/lib/utils";
-import { AUTHOR, NAV } from "@/lib/site";
+import { AUTHOR, FOOT, NAV } from "@/lib/site";
 
-const link = "inline-flex min-h-11 items-center rounded-md px-3 text-small font-medium hover:bg-grey-5";
+const link = "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-small font-medium hover:bg-grey-5";
 
 /** megawatt.fun's mark: the station line. The filled station is a measured step, the open one is an assumed step.
     The same drawing is the favicon (public/icon.svg). */
@@ -20,13 +19,16 @@ export function Mark({ className }: { className?: string }) {
 
 /** The header every page shares. The phone menu is a <details>, so it works with JavaScript off. */
 export function SiteHeader({ current }: { current?: string }) {
-  const items = NAV;
+  // A link is lit on its own page and on the pages under it. Only its own page is announced as the current page.
   const list = (extra: string) =>
-    items.map((t) => (
-      <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined} className={`${link} ${extra} ${current === t.href ? "bg-green-5 text-green-90" : "text-foreground"}`}>
-        {t.nav}
-      </a>
-    ));
+    NAV.map((t) => {
+      const lit = current != null && (current === t.href || !!t.under?.includes(current));
+      return (
+        <a key={t.href} href={t.href} aria-current={current === t.href ? "page" : undefined} className={`${link} ${extra} ${lit ? "bg-green-5 text-green-90" : "text-foreground"}`}>
+          {t.nav}
+        </a>
+      );
+    });
   return (
     <header className="sticky top-0 z-30 bg-card">
       <div className="mx-auto flex h-[var(--header-h)] max-w-[66rem] items-center gap-4 px-4 sm:px-8">
@@ -49,7 +51,7 @@ export function SiteFooter() {
   return (
     <footer className="mx-auto w-full max-w-[66rem] px-4 pb-10 pt-6 text-caption text-muted-foreground sm:px-8">
       <nav aria-label="Site" className="flex flex-wrap gap-x-5 border-t border-border pt-3">
-        {[["/about", "About"], ["/sources", "Sources"], ["/contact", "Contact"], ["/privacy", "Privacy"]].map(([h, t]) => (
+        {FOOT.map(([h, t]) => (
           <a key={h} href={h} className="inline-flex min-h-11 min-w-11 items-center hover:text-foreground hover:underline">{t}</a>
         ))}
       </nav>
