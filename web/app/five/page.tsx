@@ -37,7 +37,7 @@ export default function FiveTools() {
       today: "Batteries are paid for with debt, so growth is capped by how much a lender will advance against each one.",
       tool: "Change any input and see the loan one battery, or a fleet, can carry. On the page's generic inputs the battery's yearly cash, not its cost, sets the limit.",
       why: "Debt is what turns thousands of batteries into millions. Generic inputs, not Base's numbers." },
-    { href: "/permits", title: "Onboarding: from signing up to a working battery",
+    { href: "/", title: "Onboarding: from signing up to a working battery",
       today: "Between a customer signing and a working battery sit a city permit, an install and an inspection, with back-and-forth at each step.",
       tool: `A clock built from Austin's public permit records: ${count(p.base.permits)} Base Power permits since July, a median of ${whole(p.base.step1.median)} days to get one, and ${w60}% through final inspection within 60 days.`,
       why: `Each day removed is a battery working a day sooner. Records as of ${longDate(p.asOf)}.` },
