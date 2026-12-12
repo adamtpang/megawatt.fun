@@ -58,7 +58,7 @@ body { margin: 0; overflow-x: hidden; }
 .fin .ds-table td.num { white-space: nowrap; }
 .fin-row-note { display: block; font-size: 12px; color: var(--grey-80); font-weight: 400; }
 #cf-table tr.neg td { color: var(--red-80); }
-#cf-table tr.total th, #cf-table tr.total td { font-weight: 700; border-bottom: 2px solid var(--grey-100); }
+#cf-table tr.total th, #cf-table tr.total td { font-weight: 600; border-bottom: 2px solid var(--grey-100); }
 
 .fin-chart { margin: 14px 0 0; }
 .fin-chart svg { display: block; width: 100%; height: auto; }
@@ -79,8 +79,8 @@ body { margin: 0; overflow-x: hidden; }
 .fin-sens td { background-image: linear-gradient(90deg, var(--c) var(--fill), transparent var(--fill)); background-repeat: no-repeat; --c: var(--green-5); }
 .fin-sens td.b-advance { --c: var(--yellow-5); }
 .fin-sens td.b-none { color: var(--grey-80); }
-.fin-sens td.here { outline: 2px solid var(--green-90); outline-offset: -2px; font-weight: 700; }
-.fin .fin-sens tr.cur th { font-weight: 700; }
+.fin-sens td.here { outline: 2px solid var(--green-90); outline-offset: -2px; font-weight: 600; }
+.fin .fin-sens tr.cur th { font-weight: 600; }
 .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
 .key:first-child { margin-left: 0; }
 .key-dscr { background: var(--green-5); }
@@ -145,3 +145,6 @@ ul.fin-cases li { margin: 4px 0; }
   .fin-sources a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; overflow-wrap: anywhere; }
   a { color: #000; }
 }
+.fin-warn details { margin-top: 8px; }
+.fin-warn summary { cursor: pointer; padding: 12px 0; font-weight: 500; color: var(--grey-100); }
+.fin-warn details p { margin-top: 8px; }

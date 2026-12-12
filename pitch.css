@@ -26,7 +26,7 @@
 
 .card.pt-sheet, .card.pt-panel { margin-top: 20px; padding: 16px; }
 .pt-sheet { scroll-margin-top: 80px; }
-.pt-sheet-meta { margin: 0 0 8px; font-size: 12px; color: var(--grey-80); text-transform: uppercase; letter-spacing: .04em; }
+.pt-sheet-meta { margin: 0 0 8px; font-size: 12px; color: var(--grey-80); letter-spacing: 0; }
 .pt-headline { margin: 0 0 8px; }
 .pt-sub { margin: 0 0 8px; color: var(--grey-80); font-size: 15px; }
 .pt-known { margin: 8px 0 0; }

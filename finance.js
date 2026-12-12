@@ -428,5 +428,10 @@
     }
   }
 
+  // The method notes sit behind a toggle on screen. A printed or saved copy shows them.
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('.fin-warn details').forEach(function (d) { d.open = true; });
+  });
+
   load();
 })();
