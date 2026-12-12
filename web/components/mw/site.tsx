@@ -4,15 +4,14 @@ import { AUTHOR, FOOT, NAV } from "@/lib/site";
 
 const link = "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-small font-medium hover:bg-grey-5";
 
-/** megawatt.fun's mark: the station line. The filled station is a measured step, the open one is an assumed step.
-    The same drawing is the favicon (public/icon.svg). */
+/** megawatt.fun's mark: a home battery, charging. The same drawing is the favicon (public/icon.svg). */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
       <rect width="32" height="32" rx="7" fill="currentColor" />
-      <path d="M9 16h9.5" stroke="#fff" strokeWidth="2.5" />
-      <circle cx="9" cy="16" r="5" fill="#fff" />
-      <circle cx="23" cy="16" r="4.5" fill="none" stroke="#fff" strokeWidth="2.5" />
+      <rect x="13" y="4.25" width="6" height="3.5" rx="1" fill="#fff" />
+      <rect x="9.25" y="7.75" width="13.5" height="19.5" rx="3" fill="none" stroke="#fff" strokeWidth="2.5" />
+      <path d="M17.6 11.2l-5.1 7h3.1l-1.2 5.1 5.1-7h-3.1z" fill="#b2dd79" />
     </svg>
   );
 }
