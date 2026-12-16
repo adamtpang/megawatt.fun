@@ -698,7 +698,7 @@
   var SHORT_NAMES = {
     '5078-TX': ['CoServ'], '44372-TX': ['Oncor'], '8901-TX': ['CenterPoint', 'CenterPoint Houston'], '3278-TX': ['AEP Texas'], '20404-TX': ['AEP Texas'],
     '40051-TX': ['TNMP'], '16604-TX': ['CPS Energy', 'CPS'], '7752-TX': ['GVEC'], '1175-TX': ['Bandera Electric Cooperative', 'BEC'],
-    '3248-GA': ['Central Georgia EMC'], '4110-IL': ['ComEd'], '14328-CA': ['PG&E'], '17609-CA': ['SCE'], '16609-CA': ['SDG&E', 'SDGE'],
+    '3248-GA': ['Central Georgia EMC'], '4624-TN': ['Cumberland EMC'], '14626-TX': ['Pedernales Electric Cooperative', 'PEC'], '4110-IL': ['ComEd'], '14328-CA': ['PG&E'], '17609-CA': ['SCE'], '16609-CA': ['SDG&E', 'SDGE'],
     '11208-CA': ['LADWP'], '16534-CA': ['SMUD'], '6452-FL': ['FPL'], '18454-FL': ['TECO'], '4226-NY': ['Con Edison', 'ConEd'], '11171-NY': ['LIPA'],
     '15477-NJ': ['PSE&G', 'PSEG'], '9726-NJ': ['JCP&L', 'JCPL'], '1167-MD': ['BGE'], '15270-DC': ['Pepco'], '15270-MD': ['Pepco'],
     '14940-PA': ['PECO'], '14715-PA': ['PPL', 'PPL Electric'], '803-AZ': ['APS'], '16572-AZ': ['SRP'], '24211-AZ': ['TEP'],
@@ -787,14 +787,19 @@
     return best && best.d <= limit ? best.u : null;
   }
 
-  /* Part of a name, for the page's search box: every utility whose name holds the typed words in order, at the start of a
-     word ("Pedernales", "san antonio"), biggest first. With typos true, names whose opening words are a typo away instead. */
+  /* Part of a name, for the page's search box: every utility whose name holds the typed words in order, as whole
+     words, with or without a state at the end ("Pedernales", "san antonio"), biggest first. With typos true, names whose opening words are a typo away instead. */
   function searchNames(utilities, text, typos) {
-    var q = norm(String(text == null ? '' : text).normalize('NFKC'));
+    var raw = String(text == null ? '' : text).normalize('NFKC').trim(), m = /^(.*\S)[,\s]+([A-Za-z]{2})$/.exec(raw);
+    if (m && utilities.some(function (u) { return u.state === m[2].toUpperCase(); })) {
+      var inState = searchNames(utilities.filter(function (u) { return u.state === m[2].toUpperCase(); }), m[1], typos);
+      if (inState.length) return inState;
+    }
+    var q = norm(raw);
     if (q.length < 3 || q.length > MAX_NAME) return [];
     var bySize = function (a, b) { return (b.values.homes || 0) - (a.values.homes || 0); };
     var rows = utilities.filter(function (u) { return !isAdjustment(u); });
-    if (!typos) return rows.filter(function (u) { return (' ' + norm(u.name)).indexOf(' ' + q) >= 0; }).sort(bySize);
+    if (!typos) return rows.filter(function (u) { return (' ' + norm(u.name) + ' ').indexOf(' ' + q + ' ') >= 0; }).sort(bySize);
     if (q.length < 5) return [];
     var words = q.split(' ').length;
     return rows.filter(function (u) { return lev(q, norm(u.name).split(' ').slice(0, words).join(' '), 2) <= 2; }).sort(bySize);

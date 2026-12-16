@@ -203,7 +203,7 @@ test('Cumberland EMC in Tennessee is a Base partner on the pitch, the market lis
 
 test('page: part of a name opens the utility, and several hits are offered biggest first', async () => {
   const pg = await page();
-  for (const [typed, shown] of [['Magic Valley', 'Magic Valley Electric'], ['Pedernales', 'Pedernales']]) {
+  for (const [typed, shown] of [['Magic Valley', 'Magic Valley Electric'], ['Pedernales', 'Pedernales'], ['Magic Valley, TX', 'Magic Valley Electric'], ['PEC', 'Pedernales'], ['SCE', 'Southern California Edison']]) {
     pg.build('ComEd');
     pg.build(typed);
     assert.match(pg.$.status.textContent, /^Ready/, typed);
@@ -212,7 +212,9 @@ test('page: part of a name opens the utility, and several hits are offered bigge
   pg.build('Consumers');
   assert.match(pg.$.status.textContent, /"Consumers" matches \d+ utilities\. Pick one/);
   assert.equal(pg.$.status.children.find((c) => c.attrs && c.attrs['data-id']).attrs['data-id'], '4254-MI');
-  // A typo asks, it never guesses.
+  // Half a word and a typo both ask, they never guess.
+  pg.build('Scen');
+  assert.doesNotMatch(pg.$.status.textContent, /^Ready/);
   pg.build('Pedernals');
   assert.match(pg.$.status.textContent, /No utility called "Pedernals"\. Did you mean Pedernales Electric Cooperative, Inc, TX/);
   pg.build('zzzzzz');
