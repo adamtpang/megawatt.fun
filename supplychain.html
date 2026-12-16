@@ -13,7 +13,6 @@
 <link rel="icon" href="/favicon.ico">
 <!--og--><meta property="og:site_name" content="megawatt.fun"><meta property="og:image" content="https://megawatt.fun/og.png?v=3"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How long a Base Power home battery install takes in Austin, from permit application to a passed final inspection, for the city and by ZIP code. megawatt.fun by Adam Pang."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battery Supply Risks"><meta name="twitter:description" content="One home battery, part by part: lead times, price trends, where each part comes from, and the 2026 US tariffs and rules that touch it. Every number links to a dated public source."><meta name="twitter:image" content="https://megawatt.fun/og.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><!--/og--><link rel="preload" href="/fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/supply.css">
-<script src="/supply-core.js" defer></script>
 <script src="/yourdata.js" defer></script>
 <script src="/bom-check-core.js" defer></script>
 <script src="/supply.js" defer></script>
@@ -25,35 +24,37 @@
 
 <main class="sp" id="main">
   <section class="sp-intro">
-    <p class="eyebrow">Supply chain shortage tracker</p>
+    <p class="eyebrow">Parts checker</p>
     <h1>What could stop the next install?</h1>
-    <p class="lede">One home battery, broken into its parts. For each part: how long it takes to get, where the price is heading, who makes it, and which 2026 US rules touch it.</p>
-    <p class="notice sp-flag"><strong>Independent. Not affiliated with Base Power.</strong> Base's suppliers are not public. Every number links to a dated public source. <span class="badge badge-yellow">Our read</span> is this site's judgment, not a source.</p>
-    <div id="yourdata"></div>
+    <p class="lede">Upload your parts list to see which part runs out first, and by how many days. The file is read in your browser and never uploaded.</p>
   </section>
 
-  <section class="card sp-card" id="bom-check" aria-labelledby="bom-check-title">
-    <div class="sp-part-head">
-      <h2 id="bom-check-title">BOM CSV checker</h2>
-      <span class="badge badge-yellow" id="bom-demo-badge">Demo</span>
-    </div>
-    <p>Upload or paste a bill of materials. The file is read in this browser and never uploaded. The sample is made-up demo data, not a real company's suppliers.</p>
-    <p class="sp-small"><strong>Two boxes, two file formats.</strong> This checker takes <code>part_number, description, qty, supplier</code>, with optional <code>alt_suppliers, alt_qualified, lead_time_days, on_hand_days, unit_cost_usd</code> (times in <strong>days</strong>), and scores which part is most likely to block a build. "Use your own data" at the top of the page takes <code>part, category, lead_time_weeks</code> (times in <strong>weeks</strong>), the same file as <code>POST /api/v1/supply</code>, and shows which parts will run short against the public research. Each box tells you if you load the other one's file.</p>
-    <p class="sp-small" id="bom-formula"></p>
+  <section class="card sp-card" id="bom-check" aria-label="Parts checker">
+    <p class="sp-bom-source"><span class="badge badge-yellow" id="bom-badge">Example data</span> <span class="sp-small" id="bom-source"></span></p>
+    <div id="bom-answer" role="status"></div>
     <div class="sp-bom-actions">
       <input id="bom-file" class="sp-bom-file" type="file" accept=".csv,text/csv">
-      <label class="btn btn-sm sp-bom-upload" for="bom-file">Upload CSV</label>
-      <button type="button" class="btn btn-outline btn-sm" id="bom-check-btn">Check paste</button>
-      <button type="button" class="btn btn-outline btn-sm" id="bom-sample">Load sample</button>
-      <button type="button" class="btn btn-outline btn-sm" id="bom-download">Download flagged CSV</button>
+      <label class="btn sp-bom-upload" for="bom-file">Upload your own parts list</label>
+      <button type="button" class="btn btn-outline" id="bom-example">Download the example file (CSV)</button>
+      <button type="button" class="btn btn-outline" id="bom-reset" hidden>Back to the example</button>
     </div>
-    <label class="sp-small" for="bom-paste">Paste CSV</label>
-    <textarea id="bom-paste" rows="8" spellcheck="false" aria-label="BOM CSV"></textarea>
-    <div id="bom-status" role="status"></div>
-    <div id="bom-table"></div>
+    <div id="bom-warn"></div>
+    <div id="bom-table" class="sp-yd-scroll"></div>
+    <div id="bom-more">
+      <p class="sp-bom-flagged"><span id="bom-flagged"></span> <button type="button" class="sp-bom-link" id="bom-download">Download those parts (CSV)</button></p>
+      <details class="sp-bom-how">
+        <summary>File columns, and how the order is worked out</summary>
+        <p>One CSV file, one row per part. Needed: <code>part_number</code>, <code>description</code>, <code>qty</code>, <code>supplier</code>. Add <code>lead_time_days</code> and <code>on_hand_days</code> to get an answer in days. Optional: <code>alt_suppliers</code>, <code>alt_qualified</code> (yes or no), <code>unit_cost_usd</code>.</p>
+        <p id="bom-formula"></p>
+      </details>
+    </div>
   </section>
 
-  <div id="bom-slot" aria-live="polite"></div>
+  <section class="sp-intro sp-research">
+    <h2>Eight parts to watch, from public sources</h2>
+    <p>How long each part takes to get, where its price is heading, who makes it, and which 2026 US rules touch it.</p>
+    <p class="notice sp-flag"><strong>Independent. Not affiliated with Base Power.</strong> Base's suppliers are not public. Every number links to a dated public source. <span class="badge badge-yellow">Our read</span> is this site's judgment, not a source.</p>
+  </section>
 
   <p class="sp-status" id="status" role="status" aria-live="polite">Loading supply data...</p>
 
@@ -74,7 +75,6 @@
     <ul class="sp-list" id="gaps"></ul>
     <p class="sp-small">Data: <a href="/data/supply.json">supply.json</a>. Researched 2026-11-01. Prices and rules here move monthly.</p>
   </section>
-  <nav class="gift-set" aria-label="Home battery company tools"><span>The market map, and four tools on the roadmap (previews)</span><a href="/markets">Where to grow</a><a href="/utilities">Pitch a utility</a><a href="/supplychain" aria-current="page">Supply risks</a><a href="/financing">Finance a fleet</a><a href="/launch">Launch a state</a></nav>
   <p class="mw-note">Independent energy experiments. Not affiliated with Base Power.</p>
 </main>
 <!--mw-footer--><footer class="mw-footer"><nav aria-label="Site"><a href="/permits">Permit clock</a><a href="/five">All five tools</a><a href="/about">About</a><a href="/sources">Sources</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav><p>megawatt.fun is an independent project by Adam Pang. It is not affiliated with or endorsed by Base Power or any company named on it. Figures are public data or labelled estimates.</p></footer><!--/mw-footer-->

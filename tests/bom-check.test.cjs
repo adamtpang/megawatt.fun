@@ -8,7 +8,7 @@ test('the demo BOM ranks by gap, doubles single source, and keeps qty out of the
   const res = B.check(B.DEMO_CSV);
   assert.deepEqual(res.errors, []);
   assert.equal(res.formula, 'max(0, lead_time_days - on_hand_days) * (2 if single source, else 1); ties broken by spend (qty * unit_cost_usd)');
-  assert.match(B.DEMO_NOTE, /Demo data/);
+  assert.match(B.DEMO_NOTE, /Made-up/);
   assert.match(B.DEMO_CSV, /Demo Cell Works/);
   assert.equal(/base power|catl|tesla|samsung|byd/i.test(B.DEMO_CSV), false);
 
@@ -130,10 +130,40 @@ test('flagged CSV escapes quotes and leaves unknown scores blank of a fake zero'
   assert.equal(res.flagged_csv.includes(',0\n'), false);
 });
 
+test('the answer names the part that runs out first, in plain words', () => {
+  const a = B.answer(B.check(B.DEMO_CSV));
+  assert.equal(a.head, 'Fix first: LFP cell module, 25 days short');
+  assert.equal(a.why, 'A new order takes 45 days to arrive, and the stock on hand lasts 20 days. It has one supplier and no backup.');
+  assert.equal(a.rest, 'Also short: LTE modem (21 days), Hybrid inverter (20 days), 4/0 copper cable (7 days). 1 part has no lead time, so it cannot be judged.');
+});
+
+test('the answer is honest when nothing is short, lead times are missing, or the gap is tiny', () => {
+  const head = 'part_number,description,qty,supplier,lead_time_days,on_hand_days\n';
+  const say = (rows) => B.answer(B.check(head + rows));
+  assert.equal(say('A,Cell,1,S,10,10\n').head, 'Nothing on this list runs short');
+  assert.equal(say('A,Cell,1,S,10,10\nB,Board,1,S,,\n').head, 'No shortage in the parts with a lead time');
+  assert.equal(say('A,Cell,1,S,,5\n').head, 'No lead times, so no answer yet');
+  assert.equal(say('A,Cell,1,S,2,1\n').head, 'Fix first: Cell, 1 day short');
+  assert.equal(say('A,Cell,1,S,2,1.99\n').head, 'Fix first: Cell, under 0.1 days short');
+  assert.match(say('A,Cell,1,S,9,\n').why, /no stock is listed/);
+  assert.match(say('A,a,1,S,9,\nB,b,1,S,8,\nC,c,1,S,7,\nD,d,1,S,6,\nE,e,1,S,5,\n').rest, /d \(6 days\), and 1 more\.$/);
+});
+
+test('the page opens on the labelled example, offers one upload, and takes one format', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../supplychain.html'), 'utf8');
+  assert.match(html, /id="bom-badge">Example data</);
+  assert.equal(html.match(/type="file"/g).length, 1);
+  assert.match(html, /Upload your own parts list/);
+  assert.ok(html.indexOf('id="bom-answer"') < html.indexOf('Upload your own parts list'), 'the answer comes before the upload');
+  assert.equal(/id="yourdata"|lead_time_weeks|two file formats/i.test(html), false);
+  assert.match(fs.readFileSync(path.join(__dirname, '../bom-check.js'), 'utf8'), /run\(B\.DEMO_CSV, true\);\n  \}/);
+});
+
 test('the page shows the new formula and no em dashes in the BOM files', () => {
   const js = fs.readFileSync(path.join(__dirname, '../bom-check.js'), 'utf8');
   assert.match(js, /B\.FORMULA_NOTE/);
   assert.match(js, /not qualified/);
+  assert.match(js, /no qualified second source\./);
   assert.match(B.FORMULA_NOTE, /Quantity does not raise the score/);
   for (const f of ['bom-check.js', 'bom-check-core.js', 'tests/bom-check.test.cjs']) {
     assert.ok(!fs.readFileSync(path.join(__dirname, '..', f), 'utf8').includes(String.fromCharCode(0x2014)), f);
@@ -162,4 +192,17 @@ test('numbers are plain decimals with upper bounds: no hex quantities, no Infini
   assert.deepEqual(ok.errors, []);
   assert.deepEqual([ok.rows[0].qty, ok.rows[0].block_score, ok.rows[0].unit_cost_usd], [1200, 7300, 1000000]);
   assert.ok(Number.isFinite(ok.rows[0].block_score));
+});
+
+test('a short part never shows the same lead time and stock', () => {
+  const B = require('../bom-check-core.js');
+  const csv = (lead, stock) => `part_number,description,qty,supplier,lead_time_days,on_hand_days\nA1,Relay,1,Acme,${lead},${stock}\n`;
+  const close = B.check(csv('10.04', '9.96'));
+  assert.deepEqual(close.errors, []);
+  assert.deepEqual(B.leadAndStock(close.rows[0]), { lead: '10.04 days', stock: '9.96 days' });
+  assert.match(B.answer(close).why, /takes 10\.04 days to arrive, and the stock on hand lasts 9\.96 days/);
+  // Ordinary parts keep one decimal, and a covered part may show equal figures.
+  assert.deepEqual(B.leadAndStock({ lead_time_days: 70, on_hand_days: 12.34, gap_days: 57.66 }), { lead: '70 days', stock: '12.3 days' });
+  assert.deepEqual(B.leadAndStock({ lead_time_days: 10, on_hand_days: 10, gap_days: 0 }), { lead: '10 days', stock: '10 days' });
+  assert.deepEqual(B.leadAndStock({ lead_time_days: 5, on_hand_days: null, gap_days: 5 }), { lead: '5 days', stock: null });
 });

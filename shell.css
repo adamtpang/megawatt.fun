@@ -98,7 +98,7 @@ main[data-wait]:not([data-ready]) > :not(h1):not(:has(h1)), main[data-wait]:not(
 .lp-seg button[aria-pressed=true] { font-weight: 400 !important; }
 /* The "use your own data" block is added by script. Its place is kept at the size it will be on each page. */
 #yourdata { display: flow-root; }
-.lp #yourdata { min-height: 66px; } .fin #yourdata, .pt #yourdata { min-height: 82px; } .sp #yourdata { min-height: 106px; } .pjm #yourdata { min-height: 86px; } .mm #yourdata { min-height: 78px; }
+.lp #yourdata { min-height: 66px; } .fin #yourdata, .pt #yourdata { min-height: 82px; } .pjm #yourdata { min-height: 86px; } .mm #yourdata { min-height: 78px; }
 
 /* ==== Base look, 2026-12-01 ====
    The older static pages share this header with the React pages in web/, which are themed from Base Power's measured

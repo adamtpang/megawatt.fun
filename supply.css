@@ -28,14 +28,11 @@
   .sp-card { padding: 24px; }
   .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-/* Your bill of materials (user's own file, never uploaded) */
-.sp-yd { border: 2px solid var(--green-90); }
-.sp-yd-sum { margin: 10px 0 0; font-size: 15px; }
+/* The parts table */
 .sp-yd-scroll { margin-top: 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
 .sp-yd-table th { white-space: nowrap; }
 .sp-yd-table .num { white-space: nowrap; }
 .sp-yd-table tr.is-short td:first-child { box-shadow: inset 3px 0 0 var(--red-80); }
-.sp-flagb { margin: 0 0 2px; }
 @media (max-width: 640px) {
   .sp-yd-table thead { display: none; }
   .sp-yd-table, .sp-yd-table tbody, .sp-yd-table tr, .sp-yd-table td { display: block; width: 100%; }
@@ -47,7 +44,7 @@
   .sp-yd-table tr.is-short { box-shadow: inset 3px 0 0 var(--red-80); padding-left: 10px; }
 }
 @media print {
-  .site-top, .site-bottom .footer-links, #yourdata, .gift-set, .sp-status .btn { display: none !important; }
+  .site-top, .site-bottom .footer-links, .sp-bom-actions, .sp-bom-how, .sp-bom-link, .sp-status .btn { display: none !important; }
   body, .sp-card, .sp-row, .sp-risk { background: #fff !important; color: var(--grey-100) !important; }
   .sp-card { border: 1px solid var(--grey-100); break-inside: avoid; }
   .sp-yd-scroll { overflow: visible; }
@@ -55,12 +52,21 @@
   a { color: var(--grey-100); }
 }
 
-/* BOM CSV checker. Parsed in the browser. */
-.sp-bom-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; position: relative; }
-.sp-bom-upload { cursor: pointer; }
+/* Parts checker. The file is read in the browser. */
+.sp-research { margin-top: 48px; }
+.sp-bom-source { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 0 0 16px; }
+#bom-answer p { margin: 8px 0 0; max-width: 62ch; }
+#bom-answer .sp-small { margin-top: 6px; }
+.sp-bom-errors { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.sp-bom-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 20px 0; position: relative; }
+.sp-bom-upload { cursor: pointer; box-sizing: border-box; }
+.sp-bom-actions [hidden] { display: none; }
 .sp-bom-file { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
-#bom-paste { width: 100%; min-height: 140px; margin-top: 6px; padding: 12px; border: 1px solid var(--grey-20); border-radius: var(--radius-control); font: 500 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--grey-100); background: #fff; resize: vertical; }
-#bom-paste:focus-visible, .sp-bom-file:focus-visible + .sp-bom-upload { outline: 2px solid var(--green-90); outline-offset: 2px; }
-#bom-status { margin-top: 12px; }
-#bom-status ul { margin: 8px 0 0; padding-left: 18px; }
-#bom-table { margin-top: 8px; }
+.sp-bom-file:focus-visible + .sp-bom-upload { outline: 2px solid var(--green-90); outline-offset: 2px; }
+#bom-warn ul { margin: 0 0 12px; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--grey-80); overflow-wrap: anywhere; }
+.sp-bom-flagged { margin: 16px 0 0; }
+.sp-bom-link { min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--green-90); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.sp-bom-how { margin-top: 8px; font-size: 14px; color: var(--grey-80); }
+.sp-bom-how summary { min-height: 44px; display: list-item; padding: 12px 0; cursor: pointer; font-weight: 600; color: var(--grey-100); }
+.sp-bom-how p { margin: 0 0 10px; max-width: 70ch; }
+@media (max-width: 640px) { .sp-bom-actions .btn { width: 100%; } }

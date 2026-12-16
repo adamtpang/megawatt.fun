@@ -8,7 +8,7 @@
   const CATEGORIES = ['power_electronics', 'bms_memory', 'cells', 'cellular', 'grid_equipment', 'labor', 'metals'];
   const COLUMNS = ['part', 'category', 'supplier', 'country', 'lead_time_weeks', 'on_hand_weeks', 'second_source', 'tariff_pct', 'unit_cost_usd', 'qty_per_unit', 'note'];
   const REQUIRED = ['part', 'category', 'lead_time_weeks'];
-  // Columns only the BOM CSV checker (bom-check-core.js) uses, to recognize its file here.
+  // Columns only the parts checker (bom-check-core.js) uses, to recognize its file here.
   const BOM_COLUMNS = ['part_number', 'description', 'qty', 'quantity', 'lead_time_days', 'on_hand_days', 'alt_suppliers', 'alt_qualified'];
   const NUMBERS = ['lead_time_weeks', 'on_hand_weeks', 'tariff_pct', 'unit_cost_usd', 'qty_per_unit'];
   const TEXTS = ['part', 'category', 'supplier', 'country', 'note'];
@@ -76,7 +76,7 @@
       return { rows, errors, warnings };
     }
     const seen = new Map(), unknown = new Map(), dupes = new Map();
-    // The BOM CSV checker on /supply takes a different file (part_number, description, qty,
+    // The parts checker on /supplychain takes a different file (part_number, description, qty,
     // supplier, *_days). Say so when that file lands here, instead of listing every missing column.
     const first = list.find((r) => r && typeof r === 'object' && !Array.isArray(r));
     if (first) {
@@ -84,7 +84,7 @@
       const mine = cols.some((c) => c === 'category' || c === 'lead_time_weeks');
       const bom = cols.filter((c) => BOM_COLUMNS.includes(c));
       if (!mine && bom.length) {
-        errors.push('This looks like a BOM checker file (it has ' + bom.join(', ') + '). This panel takes part, category and lead_time_weeks, with lead times in weeks. Use the BOM CSV checker on /supply for a part_number, description, qty, supplier file, or download this panel\'s template.');
+        errors.push('This looks like a parts checker file (it has ' + bom.join(', ') + '). The supply API takes part, category and lead_time_weeks, with lead times in weeks. Use the parts checker on /supplychain for a part_number, description, qty, supplier file.');
         return { rows, errors, warnings };
       }
     }

@@ -228,7 +228,7 @@ test('9 launch: a huge state comes back clipped, not as a 100 KB error', async (
 test('10 BOM checker: the supply panel file is recognized; missing columns are one message', () => {
   const panel = B.check('part,category,lead_time_weeks\nA,cells,5\n');
   assert.equal(panel.errors.length, 1);
-  assert.match(panel.errors[0], /^This looks like the supply panel format \(it has category, lead_time_weeks\)\. Load that file with "Use your own data" at the top of this page/);
+  assert.match(panel.errors[0], /^This file uses different columns \(it has category, lead_time_weeks\)\. The parts checker needs part_number, description, qty and supplier, with times in days/);
   const miss = B.check('part_number,colour\nP,red\n');
   assert.deepEqual(miss.errors, ['Missing columns description, qty, supplier. Required columns: part_number, description, qty, supplier.']);
   assert.deepEqual(B.check('part_number,description,qty\nP,D,1\n').errors, ['Missing column supplier. Required columns: part_number, description, qty, supplier.']);
@@ -251,11 +251,9 @@ test('10 every CSV the site writes escapes formula cells with an apostrophe', ()
   assert.ok(!/(^|,)[=+@]/m.test(trace), 'formula cell in the bench trace');
 });
 
-test('10 BOM checker page: "1 of 1 row has", "2 of 3 rows have"', () => {
+test('10 parts checker page: "1 of 1 part has", "2 of 3 parts have"', () => {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'bom-check.js'), 'utf8');
   assert.match(src, /\(flagged === 1 \? ' has' : ' have'\) \+ ' no qualified second source\./);
-  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'supplychain.html'), 'utf8');
-  assert.match(html, /Two boxes, two file formats\./);
 });
 
 // ---------- 11. supply weeks text ----------

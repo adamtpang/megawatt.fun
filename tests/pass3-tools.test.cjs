@@ -188,8 +188,6 @@ test('11 supply: rounding never hides a real gap; float noise is no gap', () => 
   assert.deepEqual(noise.flags, []);
   assert.equal(S.weeksText(12.34), '12.3 wk');
   assert.equal(S.weeksText(0.05), 'under 0.1 wk');
-  const page = fs.readFileSync(path.join(ROOT, 'supply.js'), 'utf8');
-  assert.match(page, /wk\(r\.lead_time_weeks, r\.digits\)/);
 });
 
 // ---------- 12. pitch targets and terms ----------

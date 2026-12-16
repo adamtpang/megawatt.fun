@@ -1,61 +1,66 @@
-/* BOM checker on /supply. File and paste stay in the browser. */
+/* The parts checker on /supplychain. The file is read in this browser and never uploaded.
+   It opens on the example list with its answer showing, then takes the reader's own list. */
 (function () {
   'use strict';
   const B = window.BomCheck;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MAX_BYTES = 5e6; // the same limit as every other file box (yourdata.js)
   let last = null;
   let demo = true;
 
-  function setDemo(on) {
+  function setDemo(on, name) {
     demo = on;
-    const badge = $('bom-demo-badge');
-    if (!badge) return;
-    badge.hidden = !on;
+    $('bom-badge').textContent = on ? 'Example data' : 'Your list';
+    $('bom-badge').className = 'badge ' + (on ? 'badge-yellow' : 'badge-solid');
+    $('bom-source').textContent = on ? B.DEMO_NOTE : (name ? name + '. ' : '') + 'Read in this browser, not uploaded.';
+    $('bom-reset').hidden = on;
   }
 
   function render(res) {
     last = res;
-    const status = $('bom-status');
-    const table = $('bom-table');
-    const download = $('bom-download');
-    status.className = 'sp-status';
-    status.textContent = '';
-    if (res.errors.length) {
-      status.className = 'notice notice-red sp-status';
-      status.innerHTML = '<strong>Fix the file before it can be checked.</strong><ul>' + res.errors.slice(0, 12).map((e) => '<li>' + esc(e) + '</li>').join('') + '</ul>';
-      table.innerHTML = '';
-      download.disabled = true;
+    const bad = res.errors.length > 0;
+    $('bom-table').hidden = bad;
+    $('bom-more').hidden = bad;
+    $('bom-warn').innerHTML = !bad && res.warnings.length
+      ? '<ul>' + res.warnings.slice(0, 12).map((w) => '<li>' + esc(w) + '</li>').join('') + (res.warnings.length > 12 ? '<li>And ' + (res.warnings.length - 12) + ' more notes like these.</li>' : '') + '</ul>'
+      : '';
+    if (bad) {
+      $('bom-answer').innerHTML = '<h2>That file could not be checked</h2><ul class="sp-bom-errors">' + res.errors.slice(0, 12).map((e) => '<li>' + esc(e) + '</li>').join('') +
+        (res.errors.length > 12 ? '<li>And ' + (res.errors.length - 12) + ' more.</li>' : '') + '</ul><p>Fix it and upload it again, or start from the example file.</p>';
+      $('bom-table').innerHTML = '';
       return;
     }
+    const a = B.answer(res);
+    $('bom-answer').innerHTML = '<h2>' + esc(a.head) + '</h2>' + (a.why ? '<p>' + esc(a.why) + '</p>' : '') + (a.rest ? '<p class="sp-small">' + esc(a.rest) + '</p>' : '');
+    const second = { single: 'None', alt_unqualified: 'Listed, not qualified', qualified: 'Qualified' };
+    const rows = res.ranked.map((r) => [r, B.leadAndStock(r)]).map(([r, shown]) => '<tr' + (r.rank === 1 ? ' class="is-short"' : '') + '>' +
+      '<td data-label="Part"><strong>' + esc(r.description) + '</strong><br><span class="sp-small">' + esc(r.part_number) + '</span></td>' +
+      '<td data-label="Days short" class="num"><strong>' + (r.gap_days == null ? 'Unknown' : (r.gap_days > 0 ? esc(B.daysText(r.gap_days)) : 'Covered')) + '</strong></td>' +
+      '<td data-label="Lead time" class="num">' + esc(shown.lead == null ? 'Not given' : shown.lead) + '</td>' +
+      '<td data-label="In stock" class="num">' + esc(shown.stock == null ? 'Not given' : shown.stock) + '</td>' +
+      '<td data-label="Supplier">' + esc(r.supplier) + '</td>' +
+      '<td data-label="Second supplier">' + second[r.sourcing] + (r.alt_suppliers ? '<br><span class="sp-small">' + esc(r.alt_suppliers) + '</span>' : '') + '</td></tr>').join('');
+    $('bom-table').innerHTML = '<table class="ds-table sp-yd-table"><thead><tr><th>Part</th><th class="num">Days short</th><th class="num">Lead time</th><th class="num">In stock</th><th>Supplier</th><th>Second supplier</th></tr></thead><tbody>' + rows + '</tbody></table>';
     const flagged = res.ranked.filter((r) => r.single_source === 1).length;
-    const days = (v) => (v == null ? 'unknown' : esc(v) + ' days');
-    const warn = res.warnings.length ? '<ul>' + res.warnings.map((w) => '<li>' + esc(w) + '</li>').join('') + '</ul>' : '';
-    status.innerHTML = (demo ? '<p><span class="badge badge-yellow">Demo data</span> ' + esc(B.DEMO_NOTE) + '</p>' : '<p><span class="badge badge-solid">Your file</span> Read in this browser. Not uploaded.</p>') + warn;
-    download.disabled = false;
-    const rows = res.ranked.map((r) => '<tr' + (r.single_source === 1 ? ' class="is-short"' : '') + '>' +
-      '<td data-label="Part"><strong>' + esc(r.part_number) + '</strong><br><span class="sp-small">' + esc(r.description) + '</span></td>' +
-      '<td data-label="Qty" class="num">' + esc(r.qty) + (r.spend_usd != null ? '<br><span class="sp-small">$' + esc(Math.round(r.spend_usd).toLocaleString('en-US')) + ' spend</span>' : '') + '</td>' +
-      '<td data-label="Supplier">' + esc(r.supplier) + (r.alt_suppliers ? '<br><span class="sp-small">Alternate listed' + (r.alt_qualified === 'yes' ? ', qualified' : ', not qualified') + ': ' + esc(r.alt_suppliers) + '</span>' : '') + '</td>' +
-      '<td data-label="Lead time" class="num">' + days(r.lead_time_days) + '<br><span class="sp-small">on hand ' + (r.on_hand_days == null ? '0 (blank)' : esc(r.on_hand_days)) + '</span></td>' +
-      '<td data-label="Gap" class="num">' + (r.gap_days == null ? 'unknown' : (r.gap_days > 0 ? esc(r.gap_days) + ' days short' : 'covered')) + '</td>' +
-      '<td data-label="Flag">' + (r.flag ? '<span class="badge badge-red">' + esc(r.flag) + '</span>' : '<span class="sp-small">' + esc(r.sourcing_label) + '</span>') + '</td>' +
-      '<td data-label="Block score" class="num"><strong>' + esc(r.block_score_display) + '</strong>' + (r.rank ? '<br><span class="sp-small">Rank ' + r.rank + '</span>' : '') + '</td></tr>').join('');
-    table.innerHTML = '<p class="sp-yd-sum"><strong>' + flagged + ' of ' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + (flagged === 1 ? ' has' : ' have') + ' no qualified second source.</strong> Block score is <code>' + esc(res.formula) + '</code>. ' + esc(res.formula_note) + ' A missing lead time stays unknown and is not counted as zero. Highest score is the row most likely to block the next install.</p>' +
-      '<div class="sp-yd-scroll"><table class="ds-table sp-yd-table"><thead><tr><th>Part</th><th class="num">Qty</th><th>Supplier</th><th class="num">Lead time</th><th class="num">Gap</th><th>Flag</th><th class="num">Block score</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    $('bom-flagged').textContent = flagged + ' of ' + res.rows.length + ' part' + (res.rows.length === 1 ? '' : 's') + (flagged === 1 ? ' has' : ' have') + ' no qualified second source.';
+    $('bom-download').hidden = flagged === 0;
   }
 
-  function run(text, isDemo) {
-    setDemo(isDemo);
-    $('bom-paste').value = text;
+  function run(text, isDemo, name) {
+    setDemo(isDemo, name);
     render(B.check(text));
   }
 
-  function download() {
-    if (!last || last.errors.length) return;
+  function refuse(message, name) {
+    setDemo(false, name);
+    render({ errors: [message], warnings: [], rows: [], ranked: [] });
+  }
+
+  function save(name, text) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([last.flagged_csv], { type: 'text/csv' }));
-    a.download = demo ? 'demo-flagged-bom.csv' : 'flagged-bom.csv';
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+    a.download = name;
     document.body.append(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
@@ -63,30 +68,26 @@
 
   function init() {
     if (!B || !$('bom-check')) return;
-    $('bom-formula').textContent = 'Score = ' + B.FORMULA + '. ' + B.FORMULA_NOTE;
+    $('bom-formula').textContent = B.FORMULA_NOTE;
     $('bom-file').addEventListener('change', () => {
       const file = $('bom-file').files && $('bom-file').files[0];
       if (!file) return;
+      const name = file.name;
+      if (file.size > MAX_BYTES) { $('bom-file').value = ''; refuse(name + ' is larger than 5 MB.', name); return; }
       const reader = new FileReader();
       // Bytes, not text: a cp1252 or UTF-16 file, or a spreadsheet renamed .csv, gets its own message.
       reader.onload = () => {
+        $('bom-file').value = ''; // so the same file can be fixed and picked again
         const d = window.YourData.decodeBytes(new Uint8Array(reader.result));
-        if (d.error) {
-          setDemo(false);
-          render({ errors: [d.error], warnings: [], rows: [], ranked: [] });
-          return;
-        }
-        run(d.text, d.text.trim() === B.DEMO_CSV.trim());
+        if (d.error) { refuse(d.error, name); return; }
+        run(d.text, d.text.trim() === B.DEMO_CSV.trim(), name);
       };
-      reader.onerror = () => {
-        $('bom-status').className = 'notice notice-red sp-status';
-        $('bom-status').textContent = 'Could not read that file in the browser.';
-      };
+      reader.onerror = () => { $('bom-file').value = ''; refuse('Could not read that file in the browser.', name); };
       reader.readAsArrayBuffer(file);
     });
-    $('bom-check-btn').addEventListener('click', () => run($('bom-paste').value, $('bom-paste').value.trim() === B.DEMO_CSV.trim()));
-    $('bom-sample').addEventListener('click', () => run(B.DEMO_CSV, true));
-    $('bom-download').addEventListener('click', download);
+    $('bom-example').addEventListener('click', () => save('example-parts-list.csv', B.DEMO_CSV));
+    $('bom-reset').addEventListener('click', () => { run(B.DEMO_CSV, true); document.querySelector('.sp-bom-upload').scrollIntoView({ block: 'center' }); });
+    $('bom-download').addEventListener('click', () => { if (last && !last.errors.length) save(demo ? 'example-no-second-source.csv' : 'no-second-source.csv', last.flagged_csv); });
     run(B.DEMO_CSV, true);
   }
 
