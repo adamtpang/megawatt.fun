@@ -34,11 +34,11 @@
     const a = B.answer(res);
     $('bom-answer').innerHTML = '<h2>' + esc(a.head) + '</h2>' + (a.why ? '<p>' + esc(a.why) + '</p>' : '') + (a.rest ? '<p class="sp-small">' + esc(a.rest) + '</p>' : '');
     const second = { single: 'None', alt_unqualified: 'Listed, not qualified', qualified: 'Qualified' };
-    const rows = res.ranked.map((r) => '<tr' + (r.rank === 1 ? ' class="is-short"' : '') + '>' +
+    const rows = res.ranked.map((r) => [r, B.leadAndStock(r)]).map(([r, shown]) => '<tr' + (r.rank === 1 ? ' class="is-short"' : '') + '>' +
       '<td data-label="Part"><strong>' + esc(r.description) + '</strong><br><span class="sp-small">' + esc(r.part_number) + '</span></td>' +
       '<td data-label="Days short" class="num"><strong>' + (r.gap_days == null ? 'Unknown' : (r.gap_days > 0 ? esc(B.daysText(r.gap_days)) : 'Covered')) + '</strong></td>' +
-      '<td data-label="Lead time" class="num">' + (r.lead_time_days == null ? 'Not given' : esc(B.daysText(r.lead_time_days))) + '</td>' +
-      '<td data-label="In stock" class="num">' + (r.on_hand_days == null ? 'Not given' : esc(B.daysText(r.on_hand_days))) + '</td>' +
+      '<td data-label="Lead time" class="num">' + esc(shown.lead == null ? 'Not given' : shown.lead) + '</td>' +
+      '<td data-label="In stock" class="num">' + esc(shown.stock == null ? 'Not given' : shown.stock) + '</td>' +
       '<td data-label="Supplier">' + esc(r.supplier) + '</td>' +
       '<td data-label="Second supplier">' + second[r.sourcing] + (r.alt_suppliers ? '<br><span class="sp-small">' + esc(r.alt_suppliers) + '</span>' : '') + '</td></tr>').join('');
     $('bom-table').innerHTML = '<table class="ds-table sp-yd-table"><thead><tr><th>Part</th><th class="num">Days short</th><th class="num">Lead time</th><th class="num">In stock</th><th>Supplier</th><th>Second supplier</th></tr></thead><tbody>' + rows + '</tbody></table>';

@@ -296,10 +296,22 @@
   }
 
   // Days as a reader says them: one decimal at most, and a real but tiny gap never reads as 0.
-  function daysText(v) {
-    if (v > 0 && v < 0.1) return 'under 0.1 days';
-    const n = Number(Number(v).toFixed(1));
-    return n.toLocaleString('en-US') + (n === 1 ? ' day' : ' days');
+  // places: more decimals, for leadAndStock below.
+  function daysText(v, places) {
+    const p = places || 1;
+    if (p === 1 && v > 0 && v < 0.1) return 'under 0.1 days';
+    const n = Number(Number(v).toFixed(p));
+    return n.toLocaleString('en-US', { maximumFractionDigits: p }) + (n === 1 ? ' day' : ' days');
+  }
+
+  // Lead time and stock, side by side. When a part is short but both round to the same text,
+  // they get more decimals until they differ, so the two figures never contradict the gap.
+  function leadAndStock(r) {
+    const lead = r.lead_time_days, stock = r.on_hand_days;
+    const text = (v, p) => (v == null ? null : daysText(v, p));
+    let p = 1;
+    if (lead != null && stock != null && r.gap_days > 0) while (p < 6 && text(lead, p) === text(stock, p)) p++;
+    return { lead: text(lead, p), stock: text(stock, p) };
   }
 
   // The answer in words, from a check() result with no errors.
@@ -314,16 +326,17 @@
     }
     const top = short[0];
     const source = { single: 'It has one supplier and no backup.', alt_unqualified: 'A second supplier is listed but not qualified yet.', qualified: 'A second supplier is qualified.' }[top.sourcing];
+    const shown = leadAndStock(top);
     const next = short.slice(1, 4).map((r) => r.description + ' (' + daysText(r.gap_days) + ')');
     const more = short.length - 1 - next.length;
     return {
       head: 'Fix first: ' + top.description + ', ' + daysText(top.gap_days) + ' short',
-      why: 'A new order takes ' + daysText(top.lead_time_days) + ' to arrive, and ' + (top.on_hand_days == null ? 'no stock is listed' : 'the stock on hand lasts ' + daysText(top.on_hand_days)) + '. ' + source,
+      why: 'A new order takes ' + shown.lead + ' to arrive, and ' + (shown.stock == null ? 'no stock is listed' : 'the stock on hand lasts ' + shown.stock) + '. ' + source,
       rest: [next.length ? 'Also short: ' + next.join(', ') + (more > 0 ? ', and ' + more + ' more' : '') + '.' : '', unknownText].filter(Boolean).join(' '),
     };
   }
 
-  const api = { answer, daysText, COLUMNS, REQUIRED, PANEL_COLUMNS, csvCell, MAX, FORMULA, FORMULA_NOTE, SINGLE_SOURCE_MULTIPLIER, SOURCING_LABEL, DEMO_CSV, DEMO_NOTE, check, splitAlts, toCSV };
+  const api = { answer, daysText, leadAndStock, COLUMNS, REQUIRED, PANEL_COLUMNS, csvCell, MAX, FORMULA, FORMULA_NOTE, SINGLE_SOURCE_MULTIPLIER, SOURCING_LABEL, DEMO_CSV, DEMO_NOTE, check, splitAlts, toCSV };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BomCheck = api;
 })(typeof window !== 'undefined' ? window : globalThis);

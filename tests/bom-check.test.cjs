@@ -193,3 +193,16 @@ test('numbers are plain decimals with upper bounds: no hex quantities, no Infini
   assert.deepEqual([ok.rows[0].qty, ok.rows[0].block_score, ok.rows[0].unit_cost_usd], [1200, 7300, 1000000]);
   assert.ok(Number.isFinite(ok.rows[0].block_score));
 });
+
+test('a short part never shows the same lead time and stock', () => {
+  const B = require('../bom-check-core.js');
+  const csv = (lead, stock) => `part_number,description,qty,supplier,lead_time_days,on_hand_days\nA1,Relay,1,Acme,${lead},${stock}\n`;
+  const close = B.check(csv('10.04', '9.96'));
+  assert.deepEqual(close.errors, []);
+  assert.deepEqual(B.leadAndStock(close.rows[0]), { lead: '10.04 days', stock: '9.96 days' });
+  assert.match(B.answer(close).why, /takes 10\.04 days to arrive, and the stock on hand lasts 9\.96 days/);
+  // Ordinary parts keep one decimal, and a covered part may show equal figures.
+  assert.deepEqual(B.leadAndStock({ lead_time_days: 70, on_hand_days: 12.34, gap_days: 57.66 }), { lead: '70 days', stock: '12.3 days' });
+  assert.deepEqual(B.leadAndStock({ lead_time_days: 10, on_hand_days: 10, gap_days: 0 }), { lead: '10 days', stock: '10 days' });
+  assert.deepEqual(B.leadAndStock({ lead_time_days: 5, on_hand_days: null, gap_days: 5 }), { lead: '5 days', stock: null });
+});
