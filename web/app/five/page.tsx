@@ -32,7 +32,7 @@ export default function FiveTools() {
     { href: "/supplychain", title: "Supply chain: what could stop the next install",
       today: "One short part holds up a whole battery, and a shortage is often found when the part fails to arrive.",
       tool: "Upload a parts list and see which part runs out first, and by how many days. Below it, eight battery parts are watched for lead time, price and 2026 US rules.",
-      why: "The factory keeps shipping. Opens on example data; the eight parts are as of 4 Nov 2026." },
+      why: "The factory keeps shipping. Opens on example data; the seven parts are as of 4 Nov 2026." },
     { href: "/financing", title: "Financing: how much a lender would lend",
       today: "Batteries are paid for with debt, so growth is capped by how much a lender will advance against each one.",
       tool: "See the loan one battery can carry, what sets the limit, and how much depends on trading well. Start from typical US costs or from Base's published figures, then change any number.",

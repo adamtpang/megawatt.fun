@@ -193,7 +193,7 @@
     $('print').disabled = false;
     render();
     setLink(u);
-    $('sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('sheet').scrollIntoView({ block: 'start' });
   }
 
   /* The same matcher as the API: a list label, an EIA id, a name, "Name, ST", an alias or a short name

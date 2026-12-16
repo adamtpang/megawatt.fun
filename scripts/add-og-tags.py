@@ -1,6 +1,6 @@
 """Put the link preview tags on every page. Run from the repo root: python scripts/add-og-tags.py
 
-Every page gets the same card (og.png, built by scripts/make-og.mjs) and the home screen icon. A page that has no
+The four tool pages get their own card and every other page gets og.png (all built by scripts/make-og.mjs) and the home screen icon. A page that has no
 og:title, og:description, og:url or og:type gets one from its own <title>, meta description and canonical link.
 The twitter:title and twitter:description copy the page's og values. Safe to run again: the block between
 <!--og--> and <!--/og--> is rewritten each time.
@@ -9,6 +9,12 @@ import glob, html, re
 
 IMAGE = 'https://megawatt.fun/og.png?v=3'
 ALT = ('How long a Base Power home battery install takes in Austin, from permit application to a passed final inspection, for the city and by ZIP code. megawatt.fun by Adam Pang.')
+TOOLS = {  # page: what its own card says
+    'markets.html': 'Where should a home battery company go next? Every US state compared on public data. megawatt.fun by Adam Pang.',
+    'utilities.html': 'What should you offer a utility? Pick any US utility and get a one-page case. megawatt.fun by Adam Pang.',
+    'supplychain.html': 'What could stop the next install? Upload a parts list and see which part runs out first. megawatt.fun by Adam Pang.',
+    'financing.html': 'How much would a lender lend on one home battery, and does it earn back its cost? megawatt.fun by Adam Pang.',
+}
 HOME = {'og:title': 'megawatt.fun: five things that slow down a home battery company'}  # index.html; the homepage became the five-tool landing page on 2026-12-01
 
 def meta(s, attr, key):
@@ -19,6 +25,7 @@ def meta(s, attr, key):
 for path in sorted(glob.glob('*.html') + glob.glob('notes/*.html') + ['scripts/plug-and-play.template.html']):
     name = path.replace(chr(92), '/').replace('scripts/plug-and-play.template.html', 'plug-and-play.html')
     s = open(path, encoding='utf-8', newline='').read()
+    image, alt = ('https://megawatt.fun/og-%s.png?v=1' % name[:-5], TOOLS[name]) if name in TOOLS else (IMAGE, ALT)
     if '<head>' not in s:
         continue
     s = re.sub(r'\s*<!--og-->[\s\S]*?<!--/og-->', '', s)
@@ -39,10 +46,10 @@ for path in sorted(glob.glob('*.html') + glob.glob('notes/*.html') + ['scripts/p
              '<meta property="og:image" content="%s"><meta property="og:image:type" content="image/png">'
              '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
              '<meta property="og:image:alt" content="%s">'
-             '<meta name="twitter:card" content="summary_large_image">' % (IMAGE, ALT))
+             '<meta name="twitter:card" content="summary_large_image">' % (image, alt))
     if want['og:title']: tags += '<meta name="twitter:title" content="%s">' % want['og:title']
     if want['og:description']: tags += '<meta name="twitter:description" content="%s">' % want['og:description']
-    tags += '<meta name="twitter:image" content="%s"><link rel="apple-touch-icon" href="/apple-touch-icon.png">' % IMAGE
+    tags += '<meta name="twitter:image" content="%s"><link rel="apple-touch-icon" href="/apple-touch-icon.png">' % image
     anchor = re.search(r'<link rel="icon"[^>]*>', s) or re.search(r'<meta charset="utf-8">', s)
     s = s[:anchor.end()] + '\n<!--og-->' + tags + '<!--/og-->' + s[anchor.end():]
     open(path, 'w', encoding='utf-8', newline='').write(s)

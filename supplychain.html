@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Battery Supply Risks</title>
-<meta name="description" content="One home battery, part by part: lead times, price trends, where each part comes from, and the 2026 US tariffs and rules that touch it. Every number links to a dated public source. Independent, not affiliated with Base Power.">
+<title>What could stop the next install? Battery parts checker</title>
+<meta name="description" content="Upload a parts list and see which part runs out first, and by how many days. Opens on example data. Plus lead times, prices and 2026 US rules for seven home battery parts, each with a dated public source. Independent, not affiliated with Base Power.">
 <meta name="theme-color" content="#1e4d2b">
 <link rel="canonical" href="https://megawatt.fun/supplychain">
-<meta property="og:title" content="Battery Supply Risks">
-<meta property="og:description" content="One home battery, part by part: lead times, price trends, where each part comes from, and the 2026 US tariffs and rules that touch it. Every number links to a dated public source.">
+<meta property="og:title" content="What could stop the next install? Battery parts checker">
+<meta property="og:description" content="Upload a parts list and see which part runs out first, and by how many days. Opens on example data. Plus lead times, prices and 2026 US rules for seven home battery parts, each with a dated public source.">
 <meta property="og:url" content="https://megawatt.fun/supplychain">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.ico">
-<!--og--><meta property="og:site_name" content="megawatt.fun"><meta property="og:image" content="https://megawatt.fun/og.png?v=3"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How long a Base Power home battery install takes in Austin, from permit application to a passed final inspection, for the city and by ZIP code. megawatt.fun by Adam Pang."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battery Supply Risks"><meta name="twitter:description" content="One home battery, part by part: lead times, price trends, where each part comes from, and the 2026 US tariffs and rules that touch it. Every number links to a dated public source."><meta name="twitter:image" content="https://megawatt.fun/og.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><!--/og--><link rel="preload" href="/fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--og--><meta property="og:site_name" content="megawatt.fun"><meta property="og:image" content="https://megawatt.fun/og-supplychain.png?v=1"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="What could stop the next install? Upload a parts list and see which part runs out first. megawatt.fun by Adam Pang."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="What could stop the next install? Battery parts checker"><meta name="twitter:description" content="Upload a parts list and see which part runs out first, and by how many days. Opens on example data. Plus lead times, prices and 2026 US rules for seven home battery parts, each with a dated public source."><meta name="twitter:image" content="https://megawatt.fun/og-supplychain.png?v=1"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><!--/og--><link rel="preload" href="/fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/supply.css">
 <script src="/yourdata.js" defer></script>
 <script src="/bom-check-core.js" defer></script>
@@ -51,7 +51,7 @@
   </section>
 
   <section class="sp-intro sp-research">
-    <h2>Eight parts to watch, from public sources</h2>
+    <h2>Seven parts to watch, from public sources</h2>
     <p>How long each part takes to get, where its price is heading, who makes it, and which 2026 US rules touch it.</p>
     <p class="notice sp-flag"><strong>Independent. Not affiliated with Base Power.</strong> Base's suppliers are not public. Every number links to a dated public source. <span class="badge badge-yellow">Our read</span> is this site's judgment, not a source.</p>
   </section>
@@ -65,16 +65,16 @@
 
   <section id="parts" aria-label="Parts"></section>
 
-  <section class="card sp-card" aria-labelledby="base-title" id="base-wrap" hidden>
-    <h2 id="base-title">What Base has said in public</h2>
+  <details class="card sp-card sp-part" id="base-wrap" hidden>
+    <summary><h2>What Base has said in public</h2></summary>
     <ul class="sp-list" id="base"></ul>
-  </section>
+  </details>
 
-  <section class="card sp-card" aria-labelledby="gaps-title" id="gaps-wrap" hidden>
-    <h2 id="gaps-title">Not found, or left out</h2>
+  <details class="card sp-card sp-part" id="gaps-wrap" hidden>
+    <summary><h2>Not found, or left out</h2></summary>
     <ul class="sp-list" id="gaps"></ul>
     <p class="sp-small">Data: <a href="/data/supply.json">supply.json</a>. Researched 2026-11-01. Prices and rules here move monthly.</p>
-  </section>
+  </details>
   <p class="mw-note">Independent energy experiments. Not affiliated with Base Power.</p>
 </main>
 <!--mw-footer--><footer class="mw-footer"><nav aria-label="Site"><a href="/permits">Permit clock</a><a href="/five">All five tools</a><a href="/about">About</a><a href="/sources">Sources</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav><p>megawatt.fun is an independent project by Adam Pang. It is not affiliated with or endorsed by Base Power or any company named on it. Figures are public data or labelled estimates.</p></footer><!--/mw-footer-->

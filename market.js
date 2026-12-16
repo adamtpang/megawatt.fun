@@ -95,21 +95,21 @@
     const lc = (t) => t.charAt(0).toLowerCase() + t.slice(1);
     const v = (f) => factorFmt(f.id, val(st, f));
     const PLAIN = {
-      saidi: (f) => `${v(f)} outage minutes a year (SAIDI, 2021 to 2025 median)`,
-      saifi: (f) => `${v(f)} outages a year per customer (SAIFI)`,
-      homes: (f) => `${v(f)} owner-occupied single-family homes`,
-      demand_response: (f) => `${v(f)} demand response enrollments per 1,000 customers`,
-      dynamic_pricing: (f) => `${v(f)} dynamic pricing enrollments per 1,000 customers`,
+      saidi: (f) => `${v(f)} minutes without power in a typical year`,
+      saifi: (f) => `${v(f)} outages a year per home`,
+      homes: (f) => `${v(f)} houses lived in by their owners`,
+      demand_response: (f) => `${v(f)} of every 1,000 customers signed up to cut use at peaks`,
+      dynamic_pricing: (f) => `${v(f)} of every 1,000 customers on prices that change by time of day`,
       batteries: (f) => `${v(f)} home batteries per 1,000 customers`,
       price: (f) => `power at ${v(f)}`,
-      partner: (f) => `${v(f)} of homes on co-ops and public power`,
-      retail: (f) => `${v(f)} of homes already on a competitive supplier`,
-      launch_path: (f) => `retail choice ${v(f)}`,
+      partner: (f) => `${v(f)} of homes served by co-ops and public utilities`,
+      retail: (f) => `${v(f)} of homes already buying from a supplier they chose`,
+      launch_path: (f) => `letting homes choose their supplier: ${v(f)}`,
     };
     const ph = (f) => (f.yours ? `your ${f.label} ${v(f)}` : PLAIN[f.id] ? PLAIN[f.id](f) : `${lc(f.label)} ${v(f)}`);
-    let t = 'Leads on ' + parts.slice(0, 2).map((p) => ph(p.f)).join(' and ') + '.';
+    let t = 'Main reasons: ' + parts.slice(0, 2).map((p) => ph(p.f)).join(' and ') + '.';
     const low = parts[parts.length - 1];
-    if (parts.length > 2 && low.r < 0.5) t += ' Weakest: ' + ph(low.f) + '.';
+    if (parts.length > 2 && low.r < 0.5) t += ' Weakest point: ' + ph(low.f) + '.';
     return t;
   }
 
@@ -149,11 +149,11 @@
   function overview(ranked) {
     const next = outside(ranked).slice(0, 3);
     const preset = document.querySelector('[data-preset][aria-pressed="true"]');
-    const how = preset ? preset.textContent.trim().toLowerCase() + ' weights' : 'your weights';
+    const how = !preset ? 'With your weights, ' : preset.dataset.preset === 'equal' ? '' : `With the “${preset.textContent.trim()}” weights, `;
     $('ov-lede').textContent = next.length
-      ? `At ${how}, the strongest states outside Base's public footprint are ${next.map((it) => it.row.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Each score is a relative fit from public data, not a forecast.`
+      ? `${how}${next.map((it) => it.row.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} score highest among states where Base has announced nothing. Scores compare public data. They are not a forecast.`
       : 'No state outside Base\u2019s footprint has a score at these weights. Raise a weight under Score weights.';
-    $('ov-stats').innerHTML = next.length ? '<p class="mm-h">Next 3 outside Base\u2019s footprint</p><ol class="mm-next">' + next.map((it, i) => {
+    $('ov-stats').innerHTML = next.length ? '<p class="mm-h">Tap one to see why</p><ol class="mm-next">' + next.map((it, i) => {
       const r = scored.get(it.row.name);
       return `<li><button type="button" class="mm-next-btn" data-state="${esc(it.row.name)}"><span class="mm-next-rank">${i + 1}</span><span class="mm-next-body"><b>${esc(it.row.name)}</b> <span class="badge ${r.tier === 'S' || r.tier === 'A' ? 'badge-green' : ''}">${esc(r.tier)} \u00b7 ${pts(it.score)}</span><span class="mm-next-overall">#${r.rank} overall</span><span class="mm-next-why">${esc(why(it.row.name))}</span></span></button></li>`;
     }).join('') + '</ol>' : '';
@@ -205,8 +205,10 @@
         <dt>Grid operators</dt><dd>${esc(st.detail.rtos || 'n/a')}</dd></dl>
       ${rcLine}${st.detail.note ? `<p class="mm-small">${esc(st.detail.note)}</p>` : ''}`;
     if (st.abbr === 'TX') { const s = $('sec-value'); s.open = true; c.insertAdjacentHTML('beforeend', '<p class="mm-small"><a href="#sec-value">Where one battery earns most inside Texas</a></p>'); }
+    if (E.utilities.some((u) => u.state === st.abbr)) c.querySelector('.mm-why').insertAdjacentHTML('afterend', `<p class="mm-actions"><a class="btn btn-sm" href="/utilities?state=${esc(st.abbr)}">Who to call first in ${esc(name)}</a></p>`);
     utilities(st);
-    if (scroll) { $('ov-body').hidden = false; $('ov-toggle').setAttribute('aria-expanded', 'true'); const pnl = $('overview'); pnl.scrollTop = c.getBoundingClientRect().top - pnl.getBoundingClientRect().top + pnl.scrollTop - 8; }
+    if (scroll && phone()) c.scrollIntoView({ block: 'start' });
+    else if (scroll) { $('ov-body').hidden = false; $('ov-toggle').setAttribute('aria-expanded', 'true'); const pnl = $('overview'); pnl.scrollTop = c.getBoundingClientRect().top - pnl.getBoundingClientRect().top + pnl.scrollTop - 8; }
   }
   function utilities(st) {
     const rows = E.utilities.filter((u) => u.state === st.abbr);
@@ -330,12 +332,14 @@
   }
 
   // ---------- map geometry, pan and zoom ----------
-  function setView(v) { if (![v.x, v.y, v.w, v.h].every(Number.isFinite) || v.w <= 0 || v.h <= 0) return; view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
-  // Fit a box into the area the overview panel leaves free (right of it on desktop, above it on phones).
+  // On a phone the page scrolls and the map is one block in it. Same width as the phone layout in market.css.
+  const phone = () => matchMedia('(max-width: 700px)').matches;
+  function setView(v) { if (![v.x, v.y, v.w, v.h].every(Number.isFinite) || v.w <= 0 || v.h <= 0) return; view = v; svg.classList.toggle('zoomed', view.w < home.w * 0.98); svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+  // Fit a box into the area the overview panel leaves free (right of it on desktop, the whole map block on phones).
   function fitBox(bx) {
     const r = $('map').getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) return { ...bx };
-    const mobile = r.width <= 700, left = mobile ? 0 : 440, right = mobile ? 0 : 80, bottom = mobile ? 70 : 150;
+    const mobile = r.width <= 700, left = mobile ? 0 : 440, right = mobile ? 0 : 80, bottom = mobile ? 0 : 150;
     const fw = Math.max(200, r.width - left - right - 24), fh = Math.max(160, r.height - bottom - 24);
     const s = Math.max(bx.w / fw, bx.h / fh);
     return { x: bx.x - (left + 12) * s - (fw * s - bx.w) / 2, y: bx.y - 12 * s - (fh * s - bx.h) / 2, w: r.width * s, h: r.height * s };
@@ -355,7 +359,9 @@
   function build() {
     svg = el('svg', { role: 'presentation', preserveAspectRatio: 'xMinYMin meet' });
     home = fitHome(); setView({ ...home });
-    addEventListener('resize', () => { home = fitHome(); setView({ ...home }); });
+    let mapW = $('map').clientWidth;
+    // Only a new width redraws: a phone's address bar hiding is a height change, and must not undo a zoom.
+    addEventListener('resize', () => { const w = $('map').clientWidth; if (phone() && w === mapW) return; mapW = w; home = fitHome(); setView({ ...home }); });
     [...states].sort((a, b) => a.name.localeCompare(b.name)).forEach((s) => {
       const p = el('path', { d: s.path, class: 'st', tabindex: '0', 'data-name': s.name, role: 'button' });
       p.addEventListener('click', () => detail(s.name));
@@ -374,7 +380,7 @@
     });
     svg.append(el('path', { class: 'sel-ring', d: '' }), el('path', { class: 'focus-ring', d: '' }));
     $('map').append(svg);
-    svg.addEventListener('wheel', (e) => { e.preventDefault(); const [x, y] = toMap(e); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, x, y); }, { passive: false });
+    svg.addEventListener('wheel', (e) => { if (phone()) return; e.preventDefault(); const [x, y] = toMap(e); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, x, y); }, { passive: false });
     const ptr = new Map(); let last = null, moved = 0;
     // Capture the pointer only once it starts dragging. Capturing on press retargets the click to the
     // svg, so a plain click on a state never reached the state.
@@ -382,6 +388,7 @@
     svg.addEventListener('pointermove', (e) => {
       if (!ptr.has(e.pointerId)) return;
       const prev = ptr.get(e.pointerId); ptr.set(e.pointerId, e);
+      if (phone() && e.pointerType === 'touch' && ptr.size === 1 && !svg.classList.contains('zoomed')) return; // one finger scrolls the page
       if (moved > 6 && !svg.hasPointerCapture(e.pointerId)) { svg.setPointerCapture(e.pointerId); svg.classList.add('dragging'); }
       if (ptr.size === 2) {
         const [a, b] = [...ptr.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
