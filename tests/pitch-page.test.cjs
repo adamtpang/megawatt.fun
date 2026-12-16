@@ -220,3 +220,15 @@ test('page: part of a name opens the utility, and several hits are offered bigge
   pg.build('zzzzzz');
   assert.match(pg.$.status.textContent, /No utility called "zzzzzz"/);
 });
+
+test('marking large customers changes the one-page case for every kind of utility', () => {
+  const all = JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'data', 'expansion-map.json'), 'utf8')).utilities;
+  for (const [id, also] of [['4110-IL', /Illinois law/], ['44372-TX', /does not buy it/], ['14626-TX', /large customers/]]) {
+    const u = all.find((x) => x.id === id), pc = P.signalPercentiles(u, all);
+    const c = P.plainCase(u, P.pickOffer(u, pc, { largeLoads: true }), P.strongestSignal(pc));
+    assert.match(c.title, /faster way to connect its large customers/, id);
+    assert.match(c.why, also, id);
+    assert.match(c.ask[0], /large customers/, id);
+    assert.doesNotMatch(P.plainCase(u, P.pickOffer(u, pc), P.strongestSignal(pc)).title, /large customers/, id);
+  }
+});

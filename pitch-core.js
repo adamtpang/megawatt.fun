@@ -439,7 +439,15 @@
     var out = { name: n, title: '', why: '', homes: '', ask: [] };
     var approve = 'Who has to approve a program, and how long does that take?';
     var hours = 'Which hours and months would you call on the batteries?';
-    if (pick.wires) {
+    // Marking large customers changes the offer for every kind of utility, so it is read first.
+    if (pick.offer.id === 'speed') {
+      out.title = 'Offer ' + n + ' a faster way to connect its large customers.';
+      out.why = 'You marked that large customers are waiting for power. Batteries in homes can free up room at the busiest hours while new lines are built.' +
+        (pick.wires ? ' ' + n + ' delivers power but does not buy it, so talk about its wires, not a supply deal.' : '') +
+        (pick.vpp ? ' Illinois law requires ' + n + ' to file a program that pays homes with batteries by ' + pick.vpp.fileBy + ', and that is how they could be paid.' : '');
+      out.ask = ['Which large customers are waiting, and what is holding them up?', 'Where on the network would batteries free up room?',
+        pick.wires ? 'Can you pay batteries for relief there, or does your regulator decide?' : pick.vpp ? 'Is a draft of the program open for comment yet?' : approve];
+    } else if (pick.wires) {
       out.title = 'Talk to ' + n + ' about its wires, not about buying power.';
       out.why = 'It delivers power but does not buy it, so it has no use for a supply deal. What it can use is batteries that take strain off crowded parts of its network.';
       out.ask = ['What do you need before home batteries can connect, and how long does it take?', 'Which parts of your network are closest to their limit?', 'Can you pay batteries for relief there, or does your regulator decide?'];
@@ -447,10 +455,6 @@
       out.title = 'Get ready to join the home battery program ' + n + ' must file by law.';
       out.why = 'Illinois law requires it to file a program that pays homes with batteries by ' + pick.vpp.fileBy + '. A battery company can enroll homes in it.';
       out.ask = ['Is a draft of the program open for comment yet?', 'What will a company that enrolls homes have to prove?', 'Will homes be paid up front, or for each event?'];
-    } else if (pick.offer.id === 'speed') {
-      out.title = 'Offer ' + n + ' a faster way to connect its large customers.';
-      out.why = 'You marked that large customers are waiting for power. Batteries in homes can free up room at the busiest hours while new lines are built.';
-      out.ask = ['Which large customers are waiting, and what is holding them up?', 'Where on the network would batteries free up room?', approve];
     } else if (pick.offer.id === 'distribution') {
       out.title = 'Offer ' + n + ' batteries where its outages are worst.';
       out.why = 'Its customers lose power longer, or more often, than most in the US. Batteries on the weakest lines keep homes on and take strain off those lines.';
