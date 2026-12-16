@@ -470,7 +470,16 @@
       "fips": "47",
       "name": "Tennessee",
       "abbr": "TN",
-      "footprint": null,
+      "footprint": {
+        "status": "announced",
+        "label": "Announced",
+        "detail": "Base Power and Cumberland EMC announced a 30 MW residential battery program on 19 Nov 2026, Base's first partnership in Tennessee and in TVA territory. The co-op decides when the fleet charges and discharges. The mark is not part of the score.",
+        "source": {
+          "title": "Business Wire, 19 Nov 2026: Cumberland EMC and Base Power Launch Residential Battery Program",
+          "url": "https://www.businesswire.com/news/home/20261119663154/en/Cumberland-EMC-and-Base-Power-Launch-Residential-Battery-Program-to-Bring-Affordable-Whole-Home-Backup-to-Tennessee",
+          "retrieved": "2026-12-16"
+        }
+      },
       "values": {
         "homes": 1713085.0,
         "saidi": 302.7,

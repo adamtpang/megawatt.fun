@@ -255,9 +255,9 @@
 
   // ---------- utility partner candidates (co-ops and public power, nationwide) ----------
   const PUBLIC = /^(Cooperative|Municipal|Political Subdivision|State|Federal)/i;
-  // Utilities with a public Base partner program (EIA ids). Sources: the Texas and Georgia footprint
-  // notes (Business Wire, 15 Jul 2026 and 13 Oct 2026). CoServ is Denton County Electric Cooperative.
-  const BASE_PARTNERS = new Set(['1015-TX', '7752-TX', '5078-TX', '6182-TX', '1175-TX', '5701-TX', '3248-GA']);
+  // Utilities with a public Base partner program (EIA ids). Sources: the Texas, Georgia and Tennessee footprint
+  // notes (Business Wire, 15 Jul, 13 Oct and 19 Nov 2026). CoServ is Denton County Electric Cooperative.
+  const BASE_PARTNERS = new Set(['1015-TX', '7752-TX', '5078-TX', '6182-TX', '1175-TX', '5701-TX', '3248-GA', '4624-TN']);
   const partnerTag = (u) => (BASE_PARTNERS.has(u.id) ? ' <span class="badge badge-green">Base partner</span>' : '');
   const isPartner = (u) => (u.values && u.values.partner === 1) || PUBLIC.test(u.ownership || '');
   let partnerRows = [];
@@ -271,7 +271,7 @@
     const nm = (u) => (u.id === '5078-TX' ? 'CoServ (Denton County Electric Cooperative)' : u.name);
     const mineLine = mine.length ? `</p><p class="notice mm-flag"><b>A limit worth knowing.</b> Base's current public-power partners rank ${mine.map((x) => `${esc(nm(x.it.row))} #${x.i + 1}`).join(', ')} of ${fmt(all.length)} here. Public data alone does not predict whom Base partners with: it has no distance to Base's crews, ERCOT zone value per utility, or board appetite. Treat this list as a long list to check, not a ranking. (El Paso Electric is investor owned, so it is not in this pool.)` : '';
     $('dl-partners').hidden = false;
-    box.innerHTML = `<p class="mm-small">The ${partnerRows.length} highest-scoring of ${fmt(pool.length)} co-ops, city utilities and other public power utilities in the data, scored against each other with the current weights. These utilities reach homes through partner programs, the way Austin Energy, GVEC, CoServ and Central Georgia EMC work with Base. Base partners are marked. Select a state code to open it.${mineLine}</p><div class="mm-scroll"><table class="ds-table mm-ptable"><thead><tr><th>Utility</th><th class="num">Score</th><th class="num">Homes</th><th class="num">Outage min</th></tr></thead><tbody>` +
+    box.innerHTML = `<p class="mm-small">The ${partnerRows.length} highest-scoring of ${fmt(pool.length)} co-ops, city utilities and other public power utilities in the data, scored against each other with the current weights. These utilities reach homes through partner programs, the way Austin Energy, GVEC, CoServ, Central Georgia EMC and Cumberland EMC work with Base. Base partners are marked. Select a state code to open it.${mineLine}</p><div class="mm-scroll"><table class="ds-table mm-ptable"><thead><tr><th>Utility</th><th class="num">Score</th><th class="num">Homes</th><th class="num">Outage min</th></tr></thead><tbody>` +
       partnerRows.map((it) => { const u = it.row, st = states.find((x) => x.abbr === u.state); return `<tr><td>${esc(u.name)}${partnerTag(u)}<span class="mm-sub">${st ? `<button type="button" class="mm-link" data-state="${esc(st.name)}">${esc(u.state)}</button>` : esc(u.state)} \u00b7 ${esc((u.ownership || 'Public power').replace('Political Subdivision', 'Public district'))}</span></td><td class="num">${pts(it.score)}</td><td class="num">${factorFmt('homes', u.values.homes)}</td><td class="num">${factorFmt('saidi', u.values.saidi)}</td></tr>`; }).join('') + '</tbody></table></div>';
   }
   function downloadPartners() {

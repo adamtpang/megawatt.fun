@@ -27,7 +27,7 @@ export default function FiveTools() {
       why: "Batteries go first where the grid needs them most. Data as of 29 Oct 2026." },
     { href: "/utilities", title: "Utilities: the case to a utility",
       today: "Where homes cannot choose their power supplier, the only way in is a program with the utility, and each pitch starts from a blank page.",
-      tool: "Pick any of 897 US utilities with at least 10,000 homes. One button builds a one-page case from that utility's own filed numbers.",
+      tool: "Pick any of 897 US utilities with at least 10,000 homes. One page shows what to offer it, how big, and what to ask, from its own filed numbers.",
       why: "It reaches the homes a retail offer cannot. From EIA-861 2025." },
     { href: "/supplychain", title: "Supply chain: what could stop the next install",
       today: "One short part holds up a whole battery, and a shortage is often found when the part fails to arrive.",

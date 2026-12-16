@@ -157,3 +157,64 @@ test('page: ComEd shows the Illinois VPP route with cited sources, every sheet s
   const pageHtml = fs.readFileSync(path.join(ROOT, 'utilities.html'), 'utf8');
   assert.ok(!/in the shape Base Power sells/.test(pageHtml));
 });
+
+test('page: opens on a finished case for a utility that is not a Base partner yet', async () => {
+  const pg = await page();
+  assert.equal(pg.$.sheet.hidden, false, 'no button press needed');
+  assert.equal(pg.$.print.disabled, false);
+  const h = pg.$.sheet.innerHTML;
+  assert.match(h, /<h2 class="pt-headline">Offer Pedernales Electric Cooperative a way to cut its summer peak\.<\/h2>/);
+  assert.equal(P.partnerOf('14626-TX'), null);
+  // The top holds the answer, four numbers and three questions; everything else is folded.
+  const top = h.slice(0, h.indexOf('<details'));
+  assert.equal((top.match(/<dd>/g) || []).length, 4);
+  assert.equal((top.match(/<li>/g) || []).length, 3);
+  for (const word of ['SAIDI', '4CP', 'nameplate', 'accredited', 'ISO']) assert.ok(!top.includes(word), 'no trade term up top: ' + word);
+});
+
+test('page: CPS Energy shows the battery program it already runs, with its source', async () => {
+  const pg = await page();
+  pg.build('CPS Energy');
+  assert.match(pg.$.sheet.innerHTML, /Know before you call:.*\$10 bill credit/);
+  assert.match(pg.$.sheet.innerHTML, /cpsenergy\.com/);
+});
+
+test('core: every utility gets a plain case whose advice matches its offer rule', () => {
+  for (const u of MAP.utilities) {
+    const pc = P.signalPercentiles(u, MAP.utilities);
+    const sig = P.strongestSignal(pc);
+    const pick = P.pickOffer(u, pc, { terms: P.publicTerms() });
+    const c = P.plainCase(u, pick, sig);
+    assert.ok(c.title && c.why && c.ask.length === 3, u.id);
+    assert.doesNotMatch(c.title + c.why + c.ask.join(' '), /undefined|null|SAIDI|4CP|nameplate|accredit/, u.id);
+    // A company that does not buy power is never offered a supply deal, and a partner is never a cold call.
+    if (pick.wires) assert.match(c.title, /not about buying power/, u.id);
+    if (P.partnerOf(u.id)) assert.match(c.title, /already runs with Base/, u.id);
+    else assert.doesNotMatch(c.title, /already runs with Base/, u.id);
+    if (c.homes) assert.ok(sig.pct >= 0.5, u.id);
+  }
+});
+
+test('Cumberland EMC in Tennessee is a Base partner on the pitch, the market list and the state map', () => {
+  assert.ok(P.rankState(MAP.utilities, 'TN', Infinity).some((x) => x.id === '4624-TN' && x.partner && x.rank === null));
+  assert.equal(MAP.states.find((s) => s.abbr === 'TN').footprint.status, 'announced');
+  assert.match(fs.readFileSync(path.join(ROOT, 'market.js'), 'utf8'), /BASE_PARTNERS = new Set\(\[[^\]]*'4624-TN'/);
+});
+
+test('page: part of a name opens the utility, and several hits are offered biggest first', async () => {
+  const pg = await page();
+  for (const [typed, shown] of [['Magic Valley', 'Magic Valley Electric'], ['Pedernales', 'Pedernales']]) {
+    pg.build('ComEd');
+    pg.build(typed);
+    assert.match(pg.$.status.textContent, /^Ready/, typed);
+    assert.ok(pg.$.sheet.innerHTML.includes(shown), typed);
+  }
+  pg.build('Consumers');
+  assert.match(pg.$.status.textContent, /"Consumers" matches \d+ utilities\. Pick one/);
+  assert.equal(pg.$.status.children.find((c) => c.attrs && c.attrs['data-id']).attrs['data-id'], '4254-MI');
+  // A typo asks, it never guesses.
+  pg.build('Pedernals');
+  assert.match(pg.$.status.textContent, /No utility called "Pedernals"\. Did you mean Pedernales Electric Cooperative, Inc, TX/);
+  pg.build('zzzzzz');
+  assert.match(pg.$.status.textContent, /No utility called "zzzzzz"/);
+});

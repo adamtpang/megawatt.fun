@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var P = window.PitchCore;
-  var DEFAULT_ID = '5078-TX'; // CoServ, a member-owned co-op Base names publicly
+  var DEFAULT_ID = '14626-TX'; // Pedernales, a Texas co-op with no public Base program, so the page opens on a real first call
   var state = { data: null, market: null, idx: null, byLabel: Object.create(null), byId: Object.create(null), selected: null, built: false, terms: P.publicTerms(), changed: {}, targets: {} };
   var $ = function (id) { return document.getElementById(id); };
 
@@ -83,11 +83,13 @@
       list.textContent = '';
       list.appendChild(frag);
       state.idx = P.utilityIndex(state.data.utilities);
-      var start = state.byId[DEFAULT_ID] || state.data.utilities[0];
-      select(start);
+      // Open on a finished case: the utility or state in the link, else the default one.
+      select(fromLink() || state.byId[DEFAULT_ID] || state.data.utilities[0]);
       $('controls').removeAttribute('aria-busy');
       $('build').disabled = false;
-      setStatus('Ready. Data: ' + state.data.vintage.split('.')[0] + '.');
+      state.built = true;
+      render();
+      setStatus('Ready. Public data collected ' + state.data.generated + '.');
       if (!yourDataMounted) { yourDataMounted = true; mountYourData(); }
     }).catch(function () {
       state.data = null;
@@ -102,6 +104,20 @@
     });
   }
 
+  // /utilities?u=14626-TX opens one utility; /utilities?state=MI opens the first one to call in that state.
+  function fromLink() {
+    var m = window.location && /[?&](u|state)=([^&#]{1,40})/.exec(window.location.search || '');
+    if (!m) return null;
+    var v = m[2].toUpperCase();
+    if (m[1] === 'u') return P.own(state.byId, v);
+    var top = P.rankState(state.data.utilities, v, 1)[0];
+    return top ? P.own(state.byId, top.id) : null;
+  }
+  // Keep the address bar on the utility shown, so a copied link opens the same case.
+  function setLink(u) {
+    if (window.history && window.history.replaceState) window.history.replaceState(null, '', '?u=' + encodeURIComponent(u.id));
+  }
+
   var yourDataMounted = false;
 
   function init() {
@@ -111,14 +127,23 @@
       e.preventDefault();
       if (!state.data) return;
       var res = matchInput();
+      // Part of a name is enough when you press the button: one hit opens it, a few become a choice.
+      if (!res.u && !res.empty && !res.tooLong && !res.stateOnly && !res.ambiguous && !res.stateMismatch) {
+        var near = P.searchNames(state.data.utilities, $('utility').value);
+        if (near.length === 1) { select(near[0]); build(near[0]); return; }
+        if (near.length > 1) res = { ambiguous: near };
+        else if (!res.suggestion) res = { suggestion: P.searchNames(state.data.utilities, $('utility').value, true)[0] };
+      }
       if (!res.u) { noMatch(res); return; }
       build(res.u);
     });
     $('utility').addEventListener('input', function () {
       if (!state.data) return;
       var res = matchInput();
-      if (res.u) { state.selected = res.u; if (state.built) { setReady(); render(); } }
+      if (res.u) { state.selected = res.u; if (state.built) { setReady(); render(); setLink(res.u); } }
     });
+    // A tap selects the name already there, so typing replaces it.
+    $('utility').addEventListener('focus', function () { if (this.select) this.select(); });
     // "Did you mean" and "pick one" buttons in the status line.
     $('status').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-id]');
@@ -130,15 +155,36 @@
     $('largeloads').addEventListener('change', function () { if (state.built) render(); });
     $('print').addEventListener('click', function () { window.print(); });
     $('ranking-panel').addEventListener('click', function (e) {
+      if (e.target.closest('#ranking-all')) { state.showAll = !state.showAll; render(); return; }
       var b = e.target.closest('button[data-id]');
       if (!b) return;
-      select(P.own(state.byId, b.getAttribute('data-id')));
-      render();
-      $('sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var u = P.own(state.byId, b.getAttribute('data-id'));
+      select(u);
+      build(u);
     });
+    // A source number opens the folded list it points at.
+    $('sheet').addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#src-"]');
+      var li = a && $(a.getAttribute('href').slice(1));
+      if (li) li.closest('details').open = true;
+    });
+    if (!window.addEventListener) return;
+    // Print the one-page case: what is on screen, plus the sources it cites. A section you opened prints too.
+    var opened = null;
+    window.addEventListener('beforeprint', function () {
+      opened = document.querySelector('#sheet details[data-fold="sources"]:not([open])');
+      if (opened) opened.open = true;
+      var cited = {};
+      document.querySelectorAll('#sheet .pt-ref a').forEach(function (a) {
+        var d = a.closest('details');
+        if (!d || d.open) cited[a.getAttribute('href').slice(1)] = true;
+      });
+      document.querySelectorAll('#sheet [data-fold="sources"] li').forEach(function (li) { li.classList.toggle('pt-uncited', !cited[li.id]); });
+    });
+    window.addEventListener('afterprint', function () { if (opened) opened.open = false; opened = null; });
   }
 
-  function setReady() { setStatus('Ready. Data: ' + state.data.vintage.split('.')[0] + '.'); state.mwError = false; }
+  function setReady() { setStatus('Ready. Public data collected ' + state.data.generated + '.'); state.mwError = false; }
 
   function build(u) {
     setReady();
@@ -146,6 +192,7 @@
     state.built = true;
     $('print').disabled = false;
     render();
+    setLink(u);
     $('sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -171,7 +218,7 @@
     var msg = res.empty ? 'Type a utility name, an EIA id such as 5078-TX, or a state.'
       : res.tooLong ? 'That name is longer than ' + P.MAX_NAME + ' characters. Type a utility name or an EIA id such as 5078-TX.'
       : res.stateOnly ? res.stateOnly + ' is a state. Pick one of its utilities from the list.'
-      : res.ambiguous ? '"' + typed + '" matches ' + res.ambiguous.length + ' utilities. Pick one:'
+      : res.ambiguous ? '"' + typed + '" matches ' + res.ambiguous.length + ' utilities. Pick one' + (res.ambiguous.length > 6 ? ', biggest first:' : ':')
       : res.stateMismatch ? '"' + typed + '" is in ' + res.stateMismatch.state + ', not ' + res.state + '.'
       : 'No utility called "' + typed + '".';
     setStatus(msg + ' ', 'error');
@@ -195,7 +242,7 @@
         n.setAttribute('role', 'note');
         $('sheet').insertBefore(n, $('sheet').firstChild);
       }
-      $('stale-note').textContent = 'Out of date: this sheet is still for ' + label(state.selected) + ', not "' + typed + '". Pick a utility and build again.';
+      $('stale-note').textContent = 'Out of date: this sheet is still for ' + label(state.selected) + ', not "' + typed + '". Pick a utility to see its case.';
     }
   }
 
@@ -226,7 +273,9 @@
     P.extraSources(u, pick).forEach(function (s) { list.push({ key: s.key, title: s.title, url: s.url, date: 'retrieved ' + s.retrieved }); });
     var k = P.known(u.id);
     if (k && k.aliasSource) list.push({ key: 'alias', title: k.aliasSource.title, url: k.aliasSource.url, date: 'retrieved ' + k.aliasSource.retrieved });
-    if (k && k.source && k.source.url !== P.BASE_SOURCE.url) list.push({ key: 'known', title: k.source.title, url: k.source.url, date: k.source.retrieved });
+    var ownProgram = P.own(P.OWN_PROGRAMS, u.id);
+    if (ownProgram) list.push({ key: 'ownprogram', title: ownProgram.source.title, url: ownProgram.source.url, date: 'retrieved ' + ownProgram.source.retrieved });
+    if (k && k.source && k.source.url !== P.BASE_SOURCE.url) list.push({ key: 'known', title: k.source.title, url: k.source.url, date: 'retrieved ' + k.source.retrieved });
     list.forEach(function (s, i) { s.n = i + 1; });
     return list;
   }
@@ -263,49 +312,60 @@
     var costYours = state.changed.costLowPerKwh || state.changed.costHighPerKwh, timeYours = state.changed.deployMonthsLow || state.changed.deployMonthsHigh;
     var h = [];
 
-    h.push('<p class="pt-sheet-meta">Outside view from public data. Prepared ' + today + '. Not affiliated with Base Power.' +
+    var say = P.plainCase(u, pick, sig);
+    // The market's own capacity illustration, used in the top numbers and explained in the sizing fold.
+    var cap = prog ? P.capacityExample(prog, T, u) : null;
+    var whyRefs = wires ? wires.sources : pick.vpp ? ['pa104458'] : pick.offer.id === 'distribution' ? ['eia'] : cap && cap.kind === 'ercot' && pick.offer.id === 'bulk' ? ['tcos'] : [];
+
+    h.push('<p class="pt-sheet-meta"><span class="badge badge-green">Public data</span> ' + esc(P.displayName(u)) + ', ' + esc(st.name) + '. ' + num(u.values.homes) + ' homes' + r('eia') + '.' +
+      (known && known.aliasSource ? ' EIA files it under its legal name' + r('alias') + '.' : '') +
       (nYours ? ' ' + nYours + ' number' + (nYours === 1 ? '' : 's') + ' from your own file, tagged Yours.' : '') + '</p>');
-    h.push('<h2 class="pt-headline">' + esc(P.headline(u, sig)) + '</h2>');
-    h.push('<p class="pt-sub">' + esc(P.displayName(u)) + ', ' + esc(st.name) + '. ' + num(u.values.homes) + ' residential customers' + r('eia') + '. Balancing authority: ' + esc(u.detail.rtos) + r('eia') + '.</p>');
+    h.push('<h2 class="pt-headline">' + esc(say.title) + '</h2>');
+    h.push('<p class="pt-why">' + esc(say.why) + whyRefs.map(r).join('') + '</p>');
+    h.push('<p class="pt-why">' + esc(P.headline(u, sig, say.name)) + (sig ? r(sig.id === 'storm' || sig.id === 'heat' ? 'fema' : 'eia') : '') + (say.homes ? ' ' + esc(say.homes) : '') + '</p>');
     if (target) h.push('<p class="pt-target">' + YOURS + ' <strong>Your target list:</strong> ' + esc(target.status) +
       (target.owner ? '. Owner: ' + esc(target.owner) : '') + (target.note ? '. ' + esc(target.note) : '') + '</p>');
-    // Wires-only: say so first, before any number, so nobody pitches a capacity buy to a company that does not buy power.
+    // The rule behind the title, in full, inside the offer fold.
+    var law = '';
     if (wires) {
       var wref = function (keys) { return keys.map(function (k) { return r(k); }).join(''); };
-      h.push('<div class="notice pt-wires" role="note"><p><strong>Wires-only utility.</strong> ' + esc(wires.what) + ' ' + esc(wires.reason) + wref(wires.sources) + '</p>' +
+      law += ('<div class="notice pt-wires" role="note"><p><strong>Wires-only utility.</strong> ' + esc(wires.what) + ' ' + esc(wires.reason) + wref(wires.sources) + '</p>' +
         '<p>In its area a home-battery company reaches homes as a retail provider.' + (wires.baseRetail ? ' ' + esc(wires.baseRetail) + r(wires.baseSource) : '') +
         ' So the useful conversation with ' + esc(name) + ' is about interconnection and distribution-level value, not a capacity purchase.</p></div>');
     }
     if (pick.vpp) {
-      h.push('<div class="notice notice-green pt-vpp" role="note"><p><strong>A program route set by state law.</strong> ' + esc(pick.vpp.what) + r('pa104458') + r('sb25') + '</p>' +
+      law += ('<div class="notice notice-green pt-vpp" role="note"><p><strong>A program route set by state law.</strong> ' + esc(pick.vpp.what) + r('pa104458') + r('sb25') + '</p>' +
         '<p>' + esc(pick.vpp.how) + r('pa104458') + ' ' + esc(pick.vpp.capacity) + r('ipaplan') + ' So ' + esc(name) + ' is a buyer of peak reduction through that tariff, not a wires-only utility.</p></div>');
     }
     var partner = P.partnerFrame(u);
-    if (known) h.push('<p class="notice notice-green pt-known"><strong>' + (partner ? esc(partner.label) + ':' : 'Public link to Base:') + '</strong> ' + esc(known.note) + ' ' + (known.source.url === P.BASE_SOURCE.url ? r('base') : r('known')) + (known.aliasSource ? ' EIA lists CoServ under its legal name, Denton County Electric Cooperative.' + r('alias') : '') +
-      (partner ? ' ' + esc(partner.framing) : '') + '</p>');
+    if (known) h.push('<p class="notice notice-green pt-known"><strong>' + (partner ? esc(partner.label) + ':' : 'Public link to Base:') + '</strong> ' + esc(known.note) + ' ' + (known.source.url === P.BASE_SOURCE.url ? r('base') : r('known')) + '</p>');
+    var ownProgram = P.own(P.OWN_PROGRAMS, u.id);
+    if (ownProgram) h.push('<p class="notice pt-known"><strong>Know before you call:</strong> ' + esc(ownProgram.note) + r('ownprogram') + '</p>');
 
-    // Program
+    // The numbers that matter first; how they are worked out is one tap away.
+    var size = '';
     if (prog) {
-      // The capacity illustration that fits this utility's market: accredited MW only in a capacity market.
-      var cap = P.capacityExample(prog, T, u);
       var capRefs = cap.kind === 'accredited' ? r('nyisocaf') + r('pjmelcc') : cap.kind === 'ercot' ? r('ercot') + r('tcos') : '';
-      var capStat = cap.kind === 'accredited' ? '~' + P.fmtPower(cap.accredited.accreditedMw) : '~' + P.fmtPower(cap.mwFor2h);
-      var capLabel = cap.kind === 'accredited' ? 'accredited, an illustration at one market\'s 2-hour storage factor' + r('nyisocaf')
-        : cap.kind === 'ercot' ? 'available through a 2-hour peak. ERCOT has no capacity accreditation; peak hours (4CP) are what count' + r('ercot')
-        : 'available through a 2-hour peak. No capacity market here';
-      h.push('<section class="pt-block"><h3>The program</h3><dl class="pt-stats">' +
-        stat(P.fmtPower(prog.roundedUp ? prog.nameplateMw : prog.mw), prog.roundedUp ? 'nameplate, rounded up to whole batteries from your ' + esc(P.fmtPower(prog.mw)) : 'nameplate, your input' + (prog.mw === T.programMw ? yours('programMw') : '')) +
-        stat(num(prog.batteries), 'home batter' + (prog.batteries === 1 ? 'y' : 'ies') + ' at ' + num(prog.kw, dec(prog.kw)) + ' kW each' + (yours('kwPerHome') || r('base'))) +
-        stat(P.fmtEnergy(prog.mwh), 'at ' + num(prog.kwh, dec(prog.kwh)) + ' kWh each' + (yours('kwhPerHome') || r('base'))) +
-        stat(share(prog.share), 'of residential customers would need to enroll') +
-        stat(capStat, '<span class="badge badge-yellow">assumption</span> ' + capLabel) +
-        '</dl>' + (prog.roundedUp ? '<p class="pt-note pt-rounded">' + esc(P.roundedUpNote(prog)) + '</p>' : '') + '<p class="pt-note">About ' + prog.hours.toFixed(2) + ' hours at full output, derived from ' + (state.changed.kwPerHome || state.changed.kwhPerHome ? 'your battery spec' : 'Base\'s claimed spec') + '. Nameplate is not accredited capacity, and each home keeps a backup reserve, so the dispatchable share is a question below.' +
-        (P.isNum(prog.dispatchMwh) ? ' With ' + num(T.memberReservePct) + '% held back for each home, about ' + P.fmtEnergy(prog.dispatchMwh) + ' is left to dispatch.' + yours('memberReservePct') : '') +
-        (P.isNum(prog.share) && prog.share > 1 ? ' <strong>This program needs more batteries than the utility has residential customers.</strong>' : '') + '</p>' +
-        '<p class="pt-note pt-accredited pt-capacity-' + cap.kind + '"><span class="badge badge-yellow">Assumption</span> ' + esc(cap.text) + capRefs + (cap.reserveYours ? yours('memberReservePct') : '') + '</p></section>');
+      h.push('<dl class="pt-stats">' +
+        stat(P.fmtPower(prog.roundedUp ? prog.nameplateMw : prog.mw), prog.roundedUp ? 'program size, rounded up to whole batteries from your ' + esc(P.fmtPower(prog.mw)) : 'program size' + (prog.mw === T.programMw ? yours('programMw') || ', an example' : '')) +
+        stat(num(prog.batteries), prog.batteries === 1 ? 'home with a battery' : 'homes with a battery') +
+        stat(share(prog.share), 'of its homes would need to sign up') +
+        stat('~' + P.fmtPower(cap.mwFor2h), 'held for a 2-hour peak, after keeping ' + num(cap.reservePct, dec(cap.reservePct)) + '% for each home' + (cap.reserveYours ? yours('memberReservePct') : ' <span class="badge badge-yellow">assumption</span>')) +
+        '</dl>' + (prog.roundedUp ? '<p class="pt-note pt-rounded">' + esc(P.roundedUpNote(prog)) + '</p>' : '') +
+        (P.isNum(prog.share) && prog.share > 1 ? '<p class="notice notice-red"><strong>This program needs more batteries than the utility has homes.</strong> Try a smaller size.</p>' : ''));
+      size = '<dl class="pt-stats">' +
+        stat(num(prog.kw, dec(prog.kw)) + ' kW', 'power of each battery' + (yours('kwPerHome') || r('base'))) +
+        stat(num(prog.kwh, dec(prog.kwh)) + ' kWh', 'energy in each battery' + (yours('kwhPerHome') || r('base'))) +
+        stat(P.fmtEnergy(prog.mwh), 'energy in the whole fleet') +
+        (cap.kind === 'accredited' ? stat('~' + P.fmtPower(cap.accredited.accreditedMw), 'would count toward its supply duty, at one market\'s 2-hour storage factor' + r('nyisocaf') + ' <span class="badge badge-yellow">assumption</span>') : '') +
+        '</dl><p class="pt-note">About ' + prog.hours.toFixed(2) + ' hours at full output, derived from ' + (state.changed.kwPerHome || state.changed.kwhPerHome ? 'your battery spec' : 'Base\'s claimed spec') + '. Each home keeps a backup reserve, so how much is left to use is one of the questions.' +
+        (P.isNum(prog.dispatchMwh) ? ' With ' + num(T.memberReservePct) + '% held back for each home, about ' + P.fmtEnergy(prog.dispatchMwh) + ' is left to dispatch.' + yours('memberReservePct') : '') + '</p>' +
+        '<p class="pt-note pt-accredited pt-capacity-' + cap.kind + '"><span class="badge badge-yellow">Assumption</span> ' + esc(cap.text) + capRefs + (cap.reserveYours ? yours('memberReservePct') : '') + '</p>';
     } else {
-      h.push('<section class="pt-block"><h3>The program</h3><p class="pt-note">' + esc(mwIn.error || MW_ERROR) + '</p></section>');
+      h.push('<p class="notice notice-red">' + esc(mwIn.error || MW_ERROR) + '</p>');
     }
+    h.push('<h3 class="pt-ask-h">Ask ' + esc(say.name) + ' first</h3><ol class="pt-questions pt-ask">' + say.ask.map(function (q) { return '<li>' + esc(q) + '</li>'; }).join('') + '</ol>');
+    h.push('<p class="pt-note pt-print-meta">Outside view from public data, not a quote. Prepared ' + today + '. Not affiliated with Base Power.</p>');
 
     // Problem
     var rows = [
@@ -330,13 +390,13 @@
     var rs = ratio(u.values.saidi, st.values.saidi), ru = ratio(u.values.saidi, m.us.saidi_2025);
     if (rs && ru) said.push('Outage minutes run ' + rs + ' the ' + esc(st.name) + ' total and ' + ru + ' the US figure.');
     if (P.isNum(ms.cents_kwh)) said.push(esc(st.name) + ' homes paid ' + ms.cents_kwh.toFixed(2) + ' cents/kWh and $' + ms.bill_usd.toFixed(2) + ' a month on average in 2024, against ' + m.us.cents_kwh.toFixed(2) + ' cents and $' + m.us.bill_usd.toFixed(2) + ' for the US' + r('price') + '. That is a state average, not this utility\'s tariff.');
-    h.push('<section class="pt-block"><h3>The problem, in its own numbers</h3>' + (said.length ? '<p>' + said.join(' ') + '</p>' : '') + t +
-      '<p class="pt-note">Utility and state SAIDI come from EIA-861 2025. The US figure comes from EIA\'s Electric Power Annual, a different table, so treat the US comparison as rough. Utility reporting method: ' + esc(u.detail.note) + '. Storm and heat scores are population-weighted over the counties EIA lists in the service territory.</p></section>');
+    var problem = '<p class="pt-note">Grid operator area (balancing authority): ' + esc(u.detail.rtos) + r('eia') + '.</p>' + (said.length ? '<p>' + said.join(' ') + '</p>' : '') + t +
+      '<p class="pt-note">Utility and state SAIDI come from EIA-861 2025. The US figure comes from EIA\'s Electric Power Annual, a different table, so treat the US comparison as rough. Utility reporting method: ' + esc(u.detail.note) + '. Storm and heat scores are population-weighted over the counties EIA lists in the service territory.</p>';
 
     // Offer
     var others = ['bulk', 'distribution', 'speed'].filter(function (k) { return k !== pick.offer.id && !(wires && k === 'bulk'); }).map(function (k) { return P.OFFERS[k]; });
     var ercotRefs = pick.source ? r('ercot') + r('tcos') + r('tcos12') : '';
-    h.push('<section class="pt-block pt-offer"><h3>' + (wires ? 'The conversation that fits: ' : 'The offer that fits: ') + esc(pick.offer.name) + '</h3>' +
+    var offer = '<div class="pt-offer"><p>' + (wires ? 'The conversation that fits, in Base\'s words: ' : 'Base\'s name for this offer: ') + '<strong>' + esc(pick.offer.name) + '</strong>.</p>' +
       '<blockquote>"' + esc(pick.offer.quote) + '"' + r('base') + '</blockquote>' +
       (wires
         ? '<p><strong>Why, by rule 0:</strong> ' + esc(wires.what) + ' A capacity offer needs a buyer for capacity, so this pitch makes none. Batteries behind its meters can still relieve its circuits' + (pick.offer.id === 'speed' ? ' and help large loads connect' : '') + ', which is a wires question.</p>' +
@@ -344,7 +404,7 @@
         : '<p><strong>Why, by rule ' + pick.rule + ':</strong> ' + esc(pick.reason) + ercotRefs + (pick.vpp ? r('pa104458') + r('ipaplan') : '') +
           (pick.rule === 2 ? yours('reliabilityCutoffPct') : pick.rule === 3 ? yours('wholesaleCutoffPct') : '') + '</p>' +
           '<p class="pt-note">Also on Base\'s menu: ' + others.map(function (o) { return esc(o.name); }).join(' and ') + '. Speed to power is picked only when you mark a large-load queue, because no public file here shows one.</p>') +
-      '</section>');
+      law + (partner ? '<p>' + esc(partner.framing) + '</p>' : '') + '</div>';
 
     // Speed and cost
     var ct = '<div class="pt-table-wrap"><table class="ds-table pt-table pt-claims"><thead><tr><th scope="col">Option</th><th scope="col">Time to deploy 100 MW</th><th scope="col">Landed cost of storage</th><th scope="col">This program at that cost</th></tr></thead><tbody>';
@@ -362,27 +422,27 @@
       ct += '<tr><th scope="row">' + esc(row.option) + tag + '</th><td data-label="Time, 100 MW">' + time + '</td><td data-label="Cost">' + cost + '</td><td data-label="This program">' + range + '</td></tr>';
     });
     ct += '</tbody></table></div>';
-    h.push('<section class="pt-block"><h3>Speed and cost, as Base states them</h3>' +
+    var cost =
       '<p><span class="badge badge-white">Base\'s claim</span> The first three columns are Base\'s own comparison table, which Base attributes to EnergySage, Lazard and Wood Mackenzie' + r('base') + '. The last column multiplies those $/kWh figures by this program\'s ' + (prog ? P.fmtEnergy(prog.mwh) : 'n/a') + '. It is arithmetic on a claim, not a quote.</p>' + ct +
       (costYours || timeYours ? '<p class="pt-note">The Base row uses your own ' + (costYours && timeYours ? 'time and cost' : costYours ? 'cost' : 'time') + ' from your file. Base\'s public claim is 3 to 6 months and ~$300 to $400/kWh' + r('base') + '.</p>' : '') +
       '<p class="pt-note">Base also claims: deployment across 3 metros and 6 utilities in the last 12 months, an in-house deployment factory, dispatch up to 500 cycles a year, 96% fleet availability, and a field-demonstrated forced outage rate under 5%' + r('base') + '. ' + esc(P.PARTNER_COUNT_NOTE) +
-      (state.changed.cyclesPerYear || state.changed.availabilityPct || state.changed.forcedOutagePct ? ' Your file says: up to ' + num(T.cyclesPerYear) + ' cycles a year' + yours('cyclesPerYear') + ', ' + num(T.availabilityPct, dec(T.availabilityPct)) + '% fleet availability' + yours('availabilityPct') + ', forced outage rate under ' + num(T.forcedOutagePct, dec(T.forcedOutagePct)) + '%' + yours('forcedOutagePct') + '.' : '') + '</p></section>');
+      (state.changed.cyclesPerYear || state.changed.availabilityPct || state.changed.forcedOutagePct ? ' Your file says: up to ' + num(T.cyclesPerYear) + ' cycles a year' + yours('cyclesPerYear') + ', ' + num(T.availabilityPct, dec(T.availabilityPct)) + '% fleet availability' + yours('availabilityPct') + ', forced outage rate under ' + num(T.forcedOutagePct, dec(T.forcedOutagePct)) + '%' + yours('forcedOutagePct') + '.' : '') + '</p>';
 
     // Deal structure
-    h.push('<section class="pt-block"><h3>Deal structure</h3><div class="pt-deals">' +
+    var deal = '<div class="pt-deals">' +
       '<div><h4>Toll</h4><p>Base owns the batteries. The utility pays for performance' + r('base') + '.</p><p class="pt-note">To settle: term, the performance metric, and penalties for shortfall.</p></div>' +
       '<div><h4>Build-transfer</h4><p>Base builds the fleet and the utility takes ownership' + r('base') + '.</p><p class="pt-note">To settle: who operates the fleet after transfer, and how the asset is financed and approved.</p></div>' +
-      '</div>' + yourOffer(prog, T) + '<p class="pt-note">Either way, Base says the utility keeps full dispatch rights 24/7/365 and members always keep a minimum backup reserve' + r('base') + '.</p></section>');
+      '</div>' + yourOffer(prog, T) + '<p class="pt-note">Either way, Base says the utility keeps full dispatch rights 24/7/365 and members always keep a minimum backup reserve' + r('base') + '.</p>';
 
     // Questions
-    h.push('<section class="pt-block"><h3>Questions to answer together</h3><ol class="pt-questions">' +
-      P.questions(u, pick, T).map(function (q) { return '<li>' + esc(q) + (/^Value stack in ERCOT/.test(q) ? r('tcos') + r('tcos12') : '') + (/^Tariff timeline:/.test(q) ? r('pa104458') : '') + '</li>'; }).join('') + '</ol></section>');
+    var allQ = P.questions(u, pick, T);
+    var questions = '<ol class="pt-questions">' + allQ.map(function (q) { return '<li>' + esc(q) + (/^Value stack in ERCOT/.test(q) ? r('tcos') + r('tcos12') : '') + (/^Tariff timeline:/.test(q) ? r('pa104458') : '') + '</li>'; }).join('') + '</ol>';
 
     // Real vs claimed vs assumed
     var acc0 = P.accreditedExample(prog || P.sizeProgram(T.programMw, u.values.homes, T), T) || { reservePct: P.ACCREDITATION_EXAMPLE.reservePct, reserveYours: false };
     var concept = P.capacityConcept(u);
     var reserveText = num(acc0.reservePct, dec(acc0.reservePct)) + '% home reserve' + (acc0.reserveYours ? yours('memberReservePct') : ' (assumed)');
-    h.push('<section class="pt-block pt-rca"><h3>Real vs claimed vs assumed</h3><div class="pt-rca-grid">' +
+    var basis = '<div class="pt-rca-grid">' +
       '<div class="pt-rca-real"><h4><span class="badge badge-green">Real</span> Public data</h4><ul>' +
         '<li>Customers, SAIDI, SAIFI, ISO share, retail share, batteries, demand response and dynamic pricing: EIA-861 2025' + r('eia') + '.</li>' +
         '<li>Storm and heat-wave risk: FEMA National Risk Index' + r('fema') + '.</li>' +
@@ -407,12 +467,26 @@
           ? '<li>Accredited MW: an illustration only, at NYISO\'s published 2-hour storage factor (' + P.ACCREDITATION_EXAMPLE.pct + '%) after a ' + reserveText + r('nyisocaf') + '. This utility\'s market (' + esc(concept.markets.join(', ')) + ') may count homes differently; that is a question.</li>'
           : '<li>Peak MW: the power the fleet could hold through a 2-hour peak after a ' + reserveText + '. No accreditation factor: ' + (concept.kind === 'ercot' ? 'ERCOT has no capacity market' : 'there is no capacity market here') + '.</li>') +
         (P.isNum(T.tollPerKwYear) ? '<li>Price per kW-year: $' + num(T.tollPerKwYear, T.tollPerKwYear % 1 ? 2 : 0) + ', from your file.' + yours('tollPerKwYear') + ' No enrollment rate is assumed.</li>' : '<li>No enrollment rate or price per kW-year is assumed. Those are questions.</li>') +
-      '</ul></div></div></section>');
+      '</ul></div></div>';
 
-    // Sources
-    h.push('<section class="pt-block pt-sources"><h3>Sources</h3><ol>' + src.map(function (s) {
-      return '<li id="src-' + s.n + '">' + link(s) + '. <span class="pt-note">' + esc(s.date) + '.</span></li>';
-    }).join('') + '</ol></section>');
+    var sources = '<ol>' + src.map(function (s) {
+      return '<li id="src-' + s.n + '" value="' + s.n + '">' + link(s) + '. <span class="pt-note">' + esc(s.date) + '.</span></li>';
+    }).join('') + '</ol>';
+
+    // The working, folded: open the part you want to check. Sections left open stay open when the utility changes.
+    var open = {};
+    if ($('sheet').querySelectorAll) Array.prototype.forEach.call($('sheet').querySelectorAll('details[open]'), function (d) { open[d.getAttribute('data-fold')] = true; });
+    var fold = function (id, title, body) {
+      return '<details class="pt-fold pt-fold-' + id + '" data-fold="' + id + '"' + (open[id] ? ' open' : '') + '><summary>' + title + '</summary><div class="pt-block">' + body + '</div></details>';
+    };
+    h.push(fold('offer', 'Why this offer fits', offer));
+    h.push(fold('numbers', 'Its own filed numbers', problem));
+    h.push(fold('size', 'How the program is sized', size || '<p class="pt-note">' + esc(mwIn.error || MW_ERROR) + '</p>'));
+    h.push(fold('cost', 'Cost and speed, as Base states them', cost));
+    h.push(fold('deal', 'Two ways to set up the deal', deal));
+    h.push(fold('questions', 'All ' + allQ.length + ' questions, in utility terms', questions));
+    h.push(fold('basis', 'What is real, claimed and assumed', basis));
+    h.push(fold('sources', 'Sources<span class="pt-noprint"> (' + src.length + ')</span>', sources));
 
     $('sheet').innerHTML = h.join('');
     $('sheet').classList.remove('pt-stale');
@@ -432,6 +506,12 @@
       (P.isNum(tv.total) ? ', ' + money(tv.total) + ' over ' + num(T.termYears) + ' years' + yours('termYears') : '') + '. From your file, not public data.</p>';
   }
 
+  // The name on the call list: the common one first where people use one ("CPS Energy (City of San Antonio)").
+  function called(row) {
+    var s = P.own(P.SHORT_NAMES, row.id);
+    return s && row.name.toLowerCase().indexOf(s[0].toLowerCase()) < 0 ? s[0] + ' (' + row.name + ')' : row.name;
+  }
+
   function renderRanking(u, st) {
     var all = P.rankState(state.data.utilities, u.state, Infinity);
     var tg = state.targets;
@@ -447,22 +527,32 @@
     if (mine && top.indexOf(mine) < 0) top.push(mine);
     var mkt = P.stateMarket(state.data.utilities, u.state);
     $('ranking-title').textContent = 'Who to call first in ' + st.name;
-    $('ranking-help').textContent = all.length + ' utilities in ' + st.name + ' in this file. Ranked by residential customers x SAIDI minutes (EIA-861 2025). ' + mkt.reason +
+    $('ranking-help').textContent = all.length + ' utilities in ' + st.name + ' in this file. Ranked by residential customers x outage minutes a year (SAIDI, EIA-861 2025). ' + mkt.reason +
       (partnerRows.length ? ' ' + partnerRows.length + ' already ' + (partnerRows.length === 1 ? 'runs a program with Base' : 'run programs with Base') + ', so ' + (partnerRows.length === 1 ? 'it is' : 'they are') + ' listed after the ranking, unranked, as an expansion conversation: ' + partnerRows.map(function (x) { return x.name; }).join(', ') + '.' : '') +
       (wiresRows.length ? ' ' + wiresRows.length + ' wires-only utilit' + (wiresRows.length === 1 ? 'y delivers' : 'ies deliver') + ' power but do' + (wiresRows.length === 1 ? 'es' : '') + ' not buy it, so ' + (wiresRows.length === 1 ? 'it is' : 'they are') + ' not ranked: ' + wiresRows.map(function (x) { return x.name; }).join(', ') + '.' : '') +
-      (nMine ? ' Your ' + nMine + ' target' + (nMine === 1 ? '' : 's') + ' in ' + st.name + ' come first, still in public rank order.' : '') + ' Pick one to rebuild the pitch.';
-    var t = '<thead><tr><th scope="col">#</th><th scope="col">Utility</th>' + (hasTargets ? '<th scope="col">Your status</th>' : '') + '<th scope="col" class="num">Residential customers</th><th scope="col" class="num">SAIDI min</th><th scope="col" class="num">Customer-minutes (millions)</th></tr></thead><tbody>';
+      (nMine ? ' Your ' + nMine + ' target' + (nMine === 1 ? '' : 's') + ' in ' + st.name + ' come first, still in public rank order.' : '');
+    var t = '<thead><tr><th scope="col">#</th><th scope="col">Utility</th>' + (hasTargets ? '<th scope="col">Your status</th>' : '') + '<th scope="col" class="num">Homes</th><th scope="col" class="num">Outage minutes a year</th><th scope="col" class="num">Homes x minutes (millions)</th></tr></thead><tbody>';
     if (!top.length) t += '<tr><td colspan="' + (hasTargets ? 6 : 5) + '">No utilities in ' + esc(st.name) + ' publish enough data to rank.</td></tr>';
-    top.forEach(function (row) {
+    // Five to call, then the rest on request. The utility on screen and your own targets always show.
+    var SHOWN = 5, hiddenRows = 0;
+    top.forEach(function (row, i) {
       var cur = row.id === u.id;
       var mt = P.own(tg, row.id);
-      var cls = [cur ? 'is-current' : '', mt ? 'is-target' : ''].join(' ').trim();
-      t += '<tr' + (cls ? ' class="' + cls + '"' : '') + (cur ? ' aria-current="true"' : '') + '><td data-label="#">' + (row.wires ? '<span class="badge badge-white" title="Delivers power but does not buy it">Wires only</span>' : row.partner ? '<span class="badge badge-green" title="' + esc(P.partnerLabel(row.id)) + ': expand the existing program, not a cold call">' + (P.partnerOf(row.id).label ? 'Base pilot' : 'Base partner') + '</span>' : row.rank) + '</td><td data-label="Utility"><span class="pt-utilcell"><button type="button" class="pt-link" data-id="' + esc(row.id) + '">' + esc(row.name) + '</button>' +
+      var extra = i >= SHOWN && !cur && !mt;
+      if (extra) hiddenRows++;
+      var cls = [cur ? 'is-current' : '', mt ? 'is-target' : '', extra && !state.showAll ? 'pt-extra' : ''].join(' ').trim();
+      t += '<tr' + (cls ? ' class="' + cls + '"' : '') + (cur ? ' aria-current="true"' : '') + '><td data-label="#">' + (row.wires ? '<span class="badge badge-white" title="Delivers power but does not buy it">Wires only</span>' : row.partner ? '<span class="badge badge-green" title="' + esc(P.partnerLabel(row.id)) + ': expand the existing program, not a cold call">' + (P.partnerOf(row.id).label ? 'Base pilot' : 'Base partner') + '</span>' : row.rank) + '</td><td data-label="Utility"><span class="pt-utilcell"><button type="button" class="pt-link" data-id="' + esc(row.id) + '">' + esc(called(row)) + '</button>' +
         (row.partner ? '<span class="pt-rowtag">' + esc(P.partnerLabel(row.id)) + ': expand the program, not a cold call</span>' : '') + (row.marketNote ? '<span class="pt-rowtag pt-outside">' + esc(row.marketNote) + '</span>' : '') + '</span></td>' +
         (hasTargets ? '<td data-label="Your status">' + (mt ? '<span class="pt-statuscell"><span class="badge badge-solid pt-status-chip">' + esc(mt.status) + '</span>' + (mt.owner ? ' <span class="pt-owner">' + esc(mt.owner) + '</span>' : '') + '</span>' : '') + '</td>' : '') +
-        '<td class="num" data-label="Customers">' + num(row.customers) + '</td><td class="num" data-label="SAIDI">' + num(row.saidi, 0) + '</td><td class="num" data-label="Cust-min (M)">' + (P.isNum(row.score) ? num(row.score / 1e6, 1) : 'not published') + '</td></tr>';
+        '<td class="num" data-label="Homes">' + num(row.customers) + '</td><td class="num" data-label="Outage minutes a year">' + num(row.saidi, 0) + '</td><td class="num" data-label="Homes x minutes (millions)">' + (P.isNum(row.score) ? num(row.score / 1e6, 1) : 'not published') + '</td></tr>';
     });
     $('ranking').innerHTML = t + '</tbody>';
+    var more = $('ranking-all');
+    if (more) {
+      more.hidden = !hiddenRows;
+      more.textContent = state.showAll ? 'Show fewer' : 'Show ' + hiddenRows + ' more';
+      more.setAttribute('aria-expanded', state.showAll ? 'true' : 'false');
+    }
     // Targets in other states, so a national list is one tap away.
     var elsewhere = Object.keys(tg).map(function (id) { return P.own(state.byId, id); }).filter(function (x) { return x && x.state !== u.state; })
       .sort(function (a, b) { return label(a) < label(b) ? -1 : 1; });
@@ -522,7 +612,7 @@
         return {
           errors: r.errors,
           warnings: r.warnings,
-          summary: parts.join('; ') + '.' + (state.built ? '' : ' Build the pitch to see it.'),
+          summary: parts.join('; ') + '.',
           apply: function () { useYourData(r); }
         };
       },
