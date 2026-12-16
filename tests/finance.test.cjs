@@ -491,6 +491,16 @@ test('answer: the loan first, then why, then whether it earns back its cost', ()
   assert.equal(F.answer(F.sizeDebt(defaultInputs({ upfront: 100000 }))).head, 'No loan is needed');
 });
 
+test('a battery that covers its cost, then loses money as it wears out, is never called ahead', () => {
+  const r = F.sizeDebt(defaultInputs({ capexPerKwh: 100, memberFeeMonthly: 0, retailMarginMonthly: 0, ancPerKwYear: 200, opexPerYear: 1500, degradationPct: 20, lifeYears: 12, tenorYears: 3 }));
+  const u = r.returns.unlevered;
+  assert.ok(u.paysBack && u.net < 0, `year ${u.paybackYear}, net ${u.net}`);
+  const a = F.answer(r);
+  assert.match(a.pays, /in year \d+, but later costs more to run/);
+  assert.doesNotMatch(a.pays, /more than the|never earns back|earns at least/);
+  assert.match(F.returnsText(r).join(' '), /ends \$[\d,]+ short/);
+});
+
 test('extraNeeded: adding that much a year closes the gap exactly', () => {
   for (const inp of [defaultInputs(), presetInputs()]) {
     const x = F.extraNeeded(F.sizeDebt(inp));

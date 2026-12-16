@@ -265,7 +265,7 @@
     if (!u.paysBack) {
       out.push(`On these inputs the battery does not pay back: over its ${r.life}-year life its cash flow adds up to ${usd(u.cashTotal)} (not discounted), less than the ${usd(r.netCapex)} net cost (installed cost minus the member payment and the tax-credit cash). Return on the whole battery (unlevered IRR): ${pctSigned(u.irr)}. NPV at ${rate}: ${usd(u.npv)}.`);
     } else {
-      out.push(`The battery pays back its ${usd(r.netCapex)} net cost in year ${u.paybackYear} of ${r.life}. Return on the whole battery (unlevered IRR): ${pctSigned(u.irr)}. NPV at ${rate}: ${usd(u.npv)}${u.npv < 0 ? `, negative, so it earns less than ${rate} a year` : ''}.`);
+      out.push(`The battery pays back its ${usd(r.netCapex)} net cost in year ${u.paybackYear} of ${r.life}. Return on the whole battery (unlevered IRR): ${pctSigned(u.irr)}. NPV at ${rate}: ${usd(u.npv)}${u.npv < 0 ? `, negative, so it earns less than ${rate} a year` : ''}.${u.net < -0.5 ? ` Later years lose money, so over its whole life it ends ${usd(-u.net)} short.` : ''}`);
     }
     if (R.equity) {
       const e = R.equity;
@@ -485,7 +485,10 @@
     const gap = Math.round(Math.abs(u.net));
     const x = extraNeeded(r), rate = pct(r.returns.discountRate);
     const hurdle = x.hurdle > 0.5 ? ` To earn ${rate} a year it would need ${usd(x.hurdle)} more a year.` : ` It earns at least ${rate} a year.`;
-    const pays = u.cashTotal <= 0
+    // Cost can be covered partway through life and then lost again once a worn battery costs more to run than it earns.
+    const pays = u.paysBack && u.net < -0.5
+      ? `The battery covers the ${usd(r.netCapex)} left to pay after the member payment and the tax credit in year ${u.paybackYear}, but later costs more to run than it brings in. Over all ${r.life} years it ends ${usd(gap)} short. Breaking even would take ${usd(x.breakEven)} more a year.`
+      : u.cashTotal <= 0
       ? `The battery costs more to run than it brings in, so it never earns back the ${usd(r.netCapex)} left to pay after the member payment and the tax credit.`
       : u.paysBack
       ? `Over ${r.life} years the battery earns ${usd(u.cashTotal)} after running costs. That is ${usd(gap)} more than the ${usd(r.netCapex)} left to pay after the member payment and the tax credit, and it gets there in year ${u.paybackYear}.${hurdle}`
