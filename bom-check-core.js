@@ -1,4 +1,4 @@
-/* BOM CSV checker. Parses and flags in memory. No upload, no network.
+/* Parts checker on /supplychain. Parses and flags in memory. No upload, no network.
    Columns: part_number, description, qty, supplier, and optional
    alt_suppliers, alt_qualified, lead_time_days, on_hand_days, unit_cost_usd.
    gap_days = lead_time_days - on_hand_days (blank or missing stock counts as 0 days).
@@ -16,7 +16,7 @@
   const YD = (typeof module !== 'undefined' && module.exports) ? require('./yourdata.js') : null;
   const COLUMNS = ['part_number', 'description', 'qty', 'supplier', 'alt_suppliers', 'alt_qualified', 'lead_time_days', 'on_hand_days', 'unit_cost_usd'];
   const REQUIRED = ['part_number', 'description', 'qty', 'supplier'];
-  // Columns only the supply panel's own-data file (supply-core.js) uses, to recognize it here.
+  // Columns only the supply API's file (supply-core.js) uses, to recognize it here.
   const PANEL_COLUMNS = ['category', 'lead_time_weeks', 'on_hand_weeks', 'second_source', 'tariff_pct', 'qty_per_unit'];
   const HEADER = {
     part_number: 'part_number', part: 'part_number', sku: 'part_number', pn: 'part_number',
@@ -32,15 +32,15 @@
   const SINGLE_SOURCE_MULTIPLIER = 2;
   const FORMULA = 'max(0, lead_time_days - on_hand_days) * (2 if single source, else 1); ties broken by spend (qty * unit_cost_usd)';
   const FORMULA_NOTE = 'Gap is lead time minus days of stock on hand: how many days a reorder placed today would leave the build short. Single source (no qualified second source) doubles it. A listed alternate counts only when alt_qualified is yes. Quantity does not raise the score, because one missing part stops a build whether you need 1 or 12. Spend only breaks ties.';
-  const DEMO_NOTE = 'Demo data. Made-up part numbers, suppliers, stock and prices. Not a real company, and not Base Power or any real supplier list.';
+  const DEMO_NOTE = 'Made-up parts, suppliers, stock and prices. Not Base Power or any real company.';
   const DEMO_CSV = [
     'part_number,description,qty,supplier,alt_suppliers,alt_qualified,lead_time_days,on_hand_days,unit_cost_usd',
-    'DEMO-CELL-14,Demo LFP cell module,12,Demo Cell Works,,,45,20,180',
-    'DEMO-INV-2,Demo hybrid inverter,1,Demo Power Parts,Demo Inverter Co; Northwind Demo Supply,yes,30,10,1400',
-    'DEMO-BMS-7,Demo battery management board,1,Demo Silicon Bench,,,,5,95',
-    'DEMO-MOD-3,Demo LTE modem,2,Demo Radio Shop,Demo Airlink Parts,no,21,0,40',
-    'DEMO-DISC-1,Demo visible disconnect switch,1,Demo Switch Foundry,,,14,30,120',
-    'DEMO-WIRE-9,Demo 4/0 copper whip,4,Demo Wire Co,Demo Cable Co,yes,7,0,25',
+    'DEMO-CELL-14,LFP cell module,12,Demo Cell Works,,,45,20,180',
+    'DEMO-INV-2,Hybrid inverter,1,Demo Power Parts,Demo Inverter Co; Northwind Demo Supply,yes,30,10,1400',
+    'DEMO-BMS-7,Battery management board,1,Demo Silicon Bench,,,,5,95',
+    'DEMO-MOD-3,LTE modem,2,Demo Radio Shop,Demo Airlink Parts,no,21,0,40',
+    'DEMO-DISC-1,Disconnect switch,1,Demo Switch Foundry,,,14,30,120',
+    'DEMO-WIRE-9,4/0 copper cable,4,Demo Wire Co,Demo Cable Co,yes,7,0,25',
     '',
   ].join('\n');
 
@@ -166,11 +166,11 @@
       mapped.push([h, key]);
     }
     const missing = REQUIRED.filter((req) => !seen.has(req));
-    // The supply panel's file (part, category, lead_time_weeks) is a different format. Say so,
+    // The supply API's file (part, category, lead_time_weeks) is a different format. Say so,
     // instead of listing every BOM column it lacks.
     const panelCols = original.map(normHeader).filter((h) => PANEL_COLUMNS.includes(h));
     if (missing.length && panelCols.length) {
-      return fail(['This looks like the supply panel format (it has ' + panelCols.join(', ') + '). Load that file with "Use your own data" at the top of this page. This checker takes part_number, description, qty and supplier, with lead times in days.'], []);
+      return fail(['This file uses different columns (it has ' + panelCols.join(', ') + '). The parts checker needs part_number, description, qty and supplier, with times in days (lead_time_days, on_hand_days). The example file shows the format.'], []);
     }
     if (missing.length) errors.push('Missing column' + (missing.length === 1 ? ' ' : 's ') + missing.join(', ') + '. Required columns: ' + REQUIRED.join(', ') + '.');
     ignored.forEach((h) => warnings.push('Ignored unknown column "' + h + '". Known columns: ' + COLUMNS.join(', ') + '.'));
@@ -295,7 +295,35 @@
     return { errors, warnings, rows, ranked, flagged_csv, formula: FORMULA, formula_note: FORMULA_NOTE, demo_note: null };
   }
 
-  const api = { COLUMNS, REQUIRED, PANEL_COLUMNS, csvCell, MAX, FORMULA, FORMULA_NOTE, SINGLE_SOURCE_MULTIPLIER, SOURCING_LABEL, DEMO_CSV, DEMO_NOTE, check, splitAlts, toCSV };
+  // Days as a reader says them: one decimal at most, and a real but tiny gap never reads as 0.
+  function daysText(v) {
+    if (v > 0 && v < 0.1) return 'under 0.1 days';
+    const n = Number(Number(v).toFixed(1));
+    return n.toLocaleString('en-US') + (n === 1 ? ' day' : ' days');
+  }
+
+  // The answer in words, from a check() result with no errors.
+  // Returns { head, why, rest }: the part that runs out first, the reason, and what comes after it.
+  function answer(res) {
+    const short = res.ranked.filter((r) => r.rank);
+    const unknown = res.rows.filter((r) => r.gap_days == null).length;
+    const unknownText = !unknown ? '' : unknown === 1 ? '1 part has no lead time, so it cannot be judged.' : unknown + ' parts have no lead time, so they cannot be judged.';
+    if (!short.length) {
+      if (unknown === res.rows.length) return { head: 'No lead times, so no answer yet', why: 'Add a lead_time_days column, and on_hand_days for stock, to see what runs out first.', rest: '' };
+      return { head: unknown ? 'No shortage in the parts with a lead time' : 'Nothing on this list runs short', why: 'Stock covers the lead time of every part that has one.', rest: unknownText };
+    }
+    const top = short[0];
+    const source = { single: 'It has one supplier and no backup.', alt_unqualified: 'A second supplier is listed but not qualified yet.', qualified: 'A second supplier is qualified.' }[top.sourcing];
+    const next = short.slice(1, 4).map((r) => r.description + ' (' + daysText(r.gap_days) + ')');
+    const more = short.length - 1 - next.length;
+    return {
+      head: 'Fix first: ' + top.description + ', ' + daysText(top.gap_days) + ' short',
+      why: 'A new order takes ' + daysText(top.lead_time_days) + ' to arrive, and ' + (top.on_hand_days == null ? 'no stock is listed' : 'the stock on hand lasts ' + daysText(top.on_hand_days)) + '. ' + source,
+      rest: [next.length ? 'Also short: ' + next.join(', ') + (more > 0 ? ', and ' + more + ' more' : '') + '.' : '', unknownText].filter(Boolean).join(' '),
+    };
+  }
+
+  const api = { answer, daysText, COLUMNS, REQUIRED, PANEL_COLUMNS, csvCell, MAX, FORMULA, FORMULA_NOTE, SINGLE_SOURCE_MULTIPLIER, SOURCING_LABEL, DEMO_CSV, DEMO_NOTE, check, splitAlts, toCSV };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.BomCheck = api;
 })(typeof window !== 'undefined' ? window : globalThis);

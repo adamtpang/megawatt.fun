@@ -63,73 +63,6 @@
       '</article>';
   }
 
-  // Your bill of materials (yourdata.js + supply-core.js). Rendered above the public
-  // watch list; the public research below is never changed.
-  // Shared with the API, so a short part never reads as "0 wk" and the summary names only what is missing.
-  const wk = (n, d) => window.SupplyCore.weeksText(n, d);
-
-  function bomCard(res, partNames) {
-    // Risk flags use the shared badge mapping: shortage and single source are risks (red), tariff is neutral.
-    const flagClass = { 'Will run short': 'badge-red', 'Single source': 'badge-red', 'Tariff 25%+': '' };
-    const rows = res.rows.map(r => {
-      const pub = partNames.get(r.category);
-      return '<tr' + (r.gap > 0 ? ' class="is-short"' : '') + '>' +
-        '<td data-label="Part"><strong>' + esc(r.part) + '</strong>' +
-        (pub ? '<br><a class="sp-small" href="#part-' + esc(r.category) + '">Public research: ' + esc(pub) + '</a>' : '<br><span class="sp-small">' + esc(r.category) + '</span>') +
-        (r.note ? '<br><span class="sp-small">' + esc(r.note) + '</span>' : '') + '</td>' +
-        '<td data-label="Supplier">' + esc(r.supplier || 'Not given') + (r.country ? '<br><span class="sp-small">' + esc(r.country) + '</span>' : '') + '</td>' +
-        '<td data-label="Lead time" class="num">' + wk(r.lead_time_weeks, r.digits) + '</td>' +
-        '<td data-label="Cover" class="num">' + (r.on_hand_weeks == null ? '<span class="sp-small">none given</span>' : wk(r.on_hand_weeks, r.digits)) + '</td>' +
-        '<td data-label="Gap" class="num"><strong>' + (r.gap > 0 && !/^under/.test(wk(r.gap, r.digits)) ? '+' : '') + wk(r.gap, r.digits) + '</strong></td>' +
-        '<td data-label="Flags">' + (r.flags.length ? r.flags.map(f => '<span class="badge sp-flagb' + (flagClass[f] ? ' ' + flagClass[f] : '') + '">' + esc(f) + '</span>').join(' ') : '<span class="sp-small">None</span>') + '</td></tr>';
-    }).join('');
-    const sum = window.SupplyCore.summary(res);
-    const sec = document.createElement('section');
-    sec.className = 'card sp-card sp-yd';
-    sec.id = 'bom-wrap';
-    sec.setAttribute('aria-labelledby', 'bom-title');
-    sec.innerHTML = '<div class="sp-part-head"><h2 id="bom-title">Your bill of materials</h2><span class="badge badge-solid">Your data</span></div>' +
-      '<p class="sp-small">From your file, read in this browser only. Not public research. Gap is lead time minus weeks of cover (inventory plus open orders); a missing cover counts as zero.</p>' +
-      '<p class="sp-yd-sum"><strong>' + esc(sum.head) + '</strong>' + esc(sum.rest) + '</p>' +
-      '<div class="sp-yd-scroll"><table class="ds-table sp-yd-table"><thead><tr><th>Part</th><th>Supplier</th><th class="num">Lead time</th><th class="num">Cover</th><th class="num">Gap</th><th>Flags</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-    return sec;
-  }
-
-  function showBom(res, partNames) {
-    hideBom();
-    $('bom-slot').appendChild(bomCard(res, partNames));
-  }
-
-  function hideBom() {
-    const old = $('bom-wrap');
-    if (old) old.remove();
-  }
-
-  function mountYourData(d) {
-    const S = window.SupplyCore, Y = window.YourData;
-    if (!S || !Y || !$('yourdata')) return;
-    const ids = d.parts.map(p => p.id);
-    const partNames = new Map(d.parts.map(p => [p.id, p.name])); // a Map: categories from a file never reach Object.prototype
-    Y.mount({
-      el: $('yourdata'),
-      tool: 'supply',
-      what: 'your own bill of materials: parts, suppliers, lead times and stock',
-      docs: '/plug-and-play#supply',
-      templates: [{ name: 'supply-bom.csv', label: 'Download CSV template', text: () => Y.toCSV(S.templateRows(ids), S.COLUMNS) }],
-      load(parsed) {
-        const v = S.validate(parsed, ids);
-        const res = v.errors.length ? null : S.analyze(v.rows);
-        return {
-          errors: v.errors,
-          warnings: v.warnings,
-          summary: res ? res.totals.parts + ' part' + (res.totals.parts === 1 ? '' : 's') + ', ' + res.totals.atRisk + ' will run short. See "Your bill of materials" below.' : '',
-          apply: () => showBom(res, partNames),
-        };
-      },
-      reset: hideBom,
-    });
-  }
-
   const empty = msg => '<li class="sp-none">' + esc(msg) + '</li>';
   const list = (a, fn, msg) => Array.isArray(a) && a.length ? a.map(fn).join('') : empty(msg);
 
@@ -152,7 +85,6 @@
       $('gaps').innerHTML = list(d.gaps, g => '<li>' + esc(g) + '</li>', 'No known gaps listed.');
       for (const id of ['order-wrap', 'base-wrap', 'gaps-wrap']) $(id).hidden = false;
       st.hidden = true;
-      mountYourData(d);
     } catch (e) {
       st.className = 'notice notice-red sp-status';
       st.innerHTML = 'Could not load supply data (' + esc(e.message) + '). Check your connection, then ' +

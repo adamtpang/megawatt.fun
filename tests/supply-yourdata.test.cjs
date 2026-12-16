@@ -161,8 +161,8 @@ test('supply bom: a column written twice is an error, never a silent pick', () =
 test('supply bom: a BOM checker file is recognized and pointed at the checker', () => {
   const v = load('part_number,description,qty,supplier,lead_time_days\nP1,Cell,12,Acme,45\n');
   assert.equal(v.errors.length, 1);
-  assert.match(v.errors[0], /^This looks like a BOM checker file \(it has part_number, description, qty, lead_time_days\)\. This panel takes part, category and lead_time_weeks/);
-  assert.match(v.errors[0], /Use the BOM CSV checker on \/supply/);
+  assert.match(v.errors[0], /^This looks like a parts checker file \(it has part_number, description, qty, lead_time_days\)\. The supply API takes part, category and lead_time_weeks/);
+  assert.match(v.errors[0], /Use the parts checker on \/supplychain/);
 });
 
 test('supply bom: a tiny gap never reads as 0 weeks', () => {
