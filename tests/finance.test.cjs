@@ -466,6 +466,42 @@ test('generic defaults: no Base economics in the default path; Base figures only
   assert.ok(rows.some((x) => x.key === 'preset' && x.value === ''));
 });
 
+const presetInputs = (over = {}) => {
+  const raw = { revenueCase: 'merchant', arbPerYear: ZV.zones.find((z) => z.id === 'LZ_NORTH').usdPerYear };
+  for (const f of F.applyPreset(DEF, 'base_published').groups.flatMap((g) => g.fields)) raw[f.key] = f.value;
+  return F.normalize(Object.assign(raw, over));
+};
+
+test('answer: the loan first, then why, then whether it earns back its cost', () => {
+  const a = F.answer(F.sizeDebt(presetInputs()));
+  assert.equal(a.head, 'A lender would lend $3,667 on this battery');
+  assert.match(a.why, /^Its yearly cash sets the limit, not its cost\. It brings in \$784/);
+  assert.match(a.pays, /\$481 short of the \$9,341 left to pay .* Breaking even would take \$40 more a year\./);
+  // Perfect trading on the same prices turns the same battery positive.
+  const top = require('../data/zone-best.json').zones.find((z) => z.id === 'LZ_NORTH').best;
+  assert.match(F.answer(F.sizeDebt(presetInputs({ arbPerYear: top }))).pays, /\$3,557 more than .* it gets there in year 9\./);
+  // Every other way the answer can come out.
+  assert.match(F.answer(F.sizeDebt(defaultInputs({ advancePct: 5 }))).why, /limit is 5% of the installed cost/);
+  assert.match(F.answer(F.sizeDebt(defaultInputs({ advancePct: 0 }))).head, /lend nothing/);
+  const loss = F.answer(F.sizeDebt(defaultInputs({ opexPerYear: 5000 })));
+  assert.match(loss.head, /lend nothing/);
+  assert.match(loss.pays, /costs more to run than it brings in/);
+  assert.match(F.answer(F.sizeDebt(defaultInputs({ retailMarginMonthly: 1000, upfront: 5000 }))).why, /owner puts in \$0/);
+  assert.equal(F.answer(F.sizeDebt(defaultInputs({ capexPerKwh: 0 }))).head, 'There is nothing to finance');
+  assert.equal(F.answer(F.sizeDebt(defaultInputs({ upfront: 100000 }))).head, 'No loan is needed');
+});
+
+test('extraNeeded: adding that much a year closes the gap exactly', () => {
+  for (const inp of [defaultInputs(), presetInputs()]) {
+    const x = F.extraNeeded(F.sizeDebt(inp));
+    // Member fees are flat every year, so they are the way to add a flat yearly amount.
+    const even = F.sizeDebt({ ...inp, memberFeeMonthly: inp.memberFeeMonthly + x.breakEven / 12 });
+    near(even.returns.unlevered.net, 0, 1e-6);
+    const hurdle = F.sizeDebt({ ...inp, memberFeeMonthly: inp.memberFeeMonthly + x.hurdle / 12 });
+    near(hurdle.returns.unlevered.npv, 0, 1e-6);
+  }
+});
+
 test('returns: NPV, IRR and payback on known flows', () => {
   near(F.npv(0.1, [-100, 110]), 0, 1e-9);
   near(F.irr([-100, 110]), 0.1, 1e-7);

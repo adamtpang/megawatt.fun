@@ -465,6 +465,46 @@
     return out;
   }
 
+  /* What closing the gap would take, per battery per year, flat every year of life.
+     breakEven: the cash comes back, not discounted. hurdle: the whole battery earns the discount rate.
+     Both are 0 when the battery already gets there. */
+  function extraNeeded(r) {
+    const u = r.returns.unlevered, rate = r.returns.discountRate;
+    return {
+      breakEven: Math.max(0, -u.net) / r.life,
+      hurdle: Math.max(0, -u.npv) / annuityFactor(rate, r.life),
+    };
+  }
+
+  /* The top of the page in words, from a sizeDebt() result.
+     Returns { head, why, pays }: the loan, what limits it, and whether the battery earns back its cost. */
+  function answer(r) {
+    if (r.capex <= 0) return { head: 'There is nothing to finance', why: 'The installed cost is $0.', pays: '' };
+    if (r.netCapex <= 0) return { head: 'No loan is needed', why: `The member payment and the tax credit cover the whole ${usd(r.capex)} installed cost.`, pays: '' };
+    const u = r.returns.unlevered;
+    const gap = Math.round(Math.abs(u.net));
+    const x = extraNeeded(r), rate = pct(r.returns.discountRate);
+    const hurdle = x.hurdle > 0.5 ? ` To earn ${rate} a year it would need ${usd(x.hurdle)} more a year.` : ` It earns at least ${rate} a year.`;
+    const pays = u.cashTotal <= 0
+      ? `The battery costs more to run than it brings in, so it never earns back the ${usd(r.netCapex)} left to pay after the member payment and the tax credit.`
+      : u.paysBack
+      ? `Over ${r.life} years the battery earns ${usd(u.cashTotal)} after running costs. That is ${usd(gap)} more than the ${usd(r.netCapex)} left to pay after the member payment and the tax credit, and it gets there in year ${u.paybackYear}.${hurdle}`
+      : `Over ${r.life} years the battery earns ${usd(u.cashTotal)} after running costs. That is ${usd(gap)} short of the ${usd(r.netCapex)} left to pay after the member payment and the tax credit. Breaking even would take ${usd(x.breakEven)} more a year.${hurdle}`;
+    if (r.debt <= 0) {
+      return {
+        head: 'A lender would lend nothing on this battery',
+        why: r.binding === 'none' ? `After running costs, its weakest year leaves ${usd(r.minCfads)}, so there is no cash to repay a loan.` : 'The lender\'s limit is set to 0% of cost.',
+        pays,
+      };
+    }
+    const why = r.binding === 'dscr'
+      ? `Its yearly cash sets the limit, not its cost. It brings in ${usd(r.year1Cfads)} in the first year after running costs, and the lender wants that cash to be ${r.dscrTarget.toFixed(2)} times the loan payment even in the weakest year.`
+      : r.binding === 'advance'
+        ? `The lender's limit is ${pct(r.advanceCap / r.capex)} of the installed cost. Its yearly cash could repay more than that.`
+        : 'The loan covers everything left to pay after the member payment and the tax credit, so the owner puts in $0. That assumes the tax credit cash arrives on day one.';
+    return { head: `A lender would lend ${usd(r.debt)} on this battery`, why, pays };
+  }
+
   function pct(x) {
     if (!Number.isFinite(x)) return 'n/a';
     if (x > 10) return 'more than 1,000%';
@@ -645,7 +685,7 @@
     return rows;
   }
 
-  const api = { presetIds, applyPreset, lineBasis, returns, returnsText, npv, irr, payback, badComma, COMMA_HINT, ITC_PROJECT_TEXT, LEFT_OUT_TEXT, ARB_BASIS_TEXT, noChoiceText, NO_CHOICE: 'utility or co-op', SPECIAL_KEYS, FILE_COLUMNS, pickZone, zoneAfterLoad, closest, EXPORT_TEXT, BRIDGE_TEXT, EQUITY_ZERO_TEXT, applyOverrides, templateRows, validateFields, parseDecimal, isHuge, fieldError, bindingText, PERCENT_FIELDS, CASES, ARB_MAX, annuityFactor, annuityPayment, normalize, cashFlows, sizeDebt, fleet, batteriesForMw, sensitivity, explain };
+  const api = { answer, extraNeeded, presetIds, applyPreset, lineBasis, returns, returnsText, npv, irr, payback, badComma, COMMA_HINT, ITC_PROJECT_TEXT, LEFT_OUT_TEXT, ARB_BASIS_TEXT, noChoiceText, NO_CHOICE: 'utility or co-op', SPECIAL_KEYS, FILE_COLUMNS, pickZone, zoneAfterLoad, closest, EXPORT_TEXT, BRIDGE_TEXT, EQUITY_ZERO_TEXT, applyOverrides, templateRows, validateFields, parseDecimal, isHuge, fieldError, bindingText, PERCENT_FIELDS, CASES, ARB_MAX, annuityFactor, annuityPayment, normalize, cashFlows, sizeDebt, fleet, batteriesForMw, sensitivity, explain };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.FinanceCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

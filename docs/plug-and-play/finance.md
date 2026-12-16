@@ -1,6 +1,6 @@
 ## Finance {#finance}
 
-Page: `/finance`. Swaps the public cost, tax credit, revenue and loan inputs for your own. The page is a generic model of one leased home battery, not any company's books. The generic defaults come from public studies and labeled assumptions (installed cost from NREL's cost benchmark, retail and delivery prices from EIA-861, ERCOT prices); one company's published figures are an optional preset, labeled as that company's public claims, not its economics.
+Page: `/financing`. Swaps the public cost, tax credit, revenue and loan inputs for your own. The page is a generic model of one leased home battery, not any company's books. The generic defaults come from public studies and labeled assumptions (installed cost from NREL's cost benchmark, retail and delivery prices from EIA-861, ERCOT prices); one company's published figures are an optional preset, labeled as that company's public claims, not its economics.
 
 **File:** CSV with `key,value` columns (headers in any case, so `Key,Value` works), or JSON `{ "key": value }` (also accepted: `{ "inputs": { ... } }` or `[{ "key", "value" }]`). Keys match in any case (`ratepct` is `ratePct`), and so do text values (`TOLL` is `toll`, `lz_north` is `LZ_NORTH`). The template's other columns (`unit`, `label`, `public_basis`) are ignored; any other column is ignored with a warning that names it. Download the template from the page: it lists every key with its public value.
 

@@ -46,10 +46,10 @@
       "id": "loan",
       "title": "The loan",
       "fields": [
-        {"key": "ratePct", "label": "Interest rate", "unit": "%/year", "value": 8, "min": 0, "max": 30, "step": 0.25, "kind": "assumption", "note": "Placeholder all-in cost of debt."},
+        {"key": "ratePct", "label": "Interest rate", "unit": "%/year", "value": 8, "min": 0, "max": 30, "step": 0.25, "kind": "assumption", "note": "Placeholder all-in cost of debt. For scale: in August 2026 Sunrun, the largest US home solar and storage lessor, sold $267 million of A- rated notes backed by 37,595 home systems at a 6.28% coupon. A newer or smaller fleet would normally pay more, so 8% is our guess, not a quote.", "source": "https://investors.sunrun.com/news-events/press-releases/detail/377/sunrun-prices-267-million-securitization-of-residential", "retrieved": "2026-12-15"},
         {"key": "tenorYears", "label": "Loan term", "unit": "years", "value": 10, "min": 1, "max": 30, "step": 1, "integer": true, "kind": "assumption", "note": "Level payments, paid off in full by the end of the term."},
         {"key": "dscr", "label": "Target DSCR", "unit": "x", "value": 1.3, "min": 1, "max": 3, "step": 0.05, "kind": "assumption", "note": "Debt service coverage ratio. Cash flow must be at least this many times the loan payment in the weakest year."},
-        {"key": "advancePct", "label": "Advance rate cap", "unit": "% of cost", "value": 70, "min": 0, "max": 100, "step": 5, "kind": "assumption", "note": "The most a lender will lend against the installed cost, whatever the cash flow."}
+        {"key": "advancePct", "label": "Advance rate cap", "unit": "% of cost", "value": 70, "min": 0, "max": 100, "step": 5, "kind": "assumption", "note": "The most a lender will lend against the installed cost, whatever the cash flow. A placeholder. Public home solar and storage deals set this limit on the value of the contracted payments, not on cost (Sunrun, August 2026: 74.2%), so the two are not the same measure."}
       ]
     },
     {
@@ -72,10 +72,10 @@
       "label": "Base Power's published figures",
       "about": "Figures Base Power has published on its own website, loaded only when you ask. They are Base's public claims as of the retrieval dates, not Base's economics, costs or margins, which are not public. This site is not affiliated with Base Power.",
       "values": [
-        {"key": "capexPerKwh", "value": 350, "note": "Base's public claim: the midpoint of \"Landed cost of storage ~$300-400 / kWh\" in the comparison table on Base's utilities page (that table cites EnergySage, Lazard and Wood Mac). That is the cost of storage as Base presents it to a utility, so it may include Base's margin and sit above what the battery costs Base to build.", "source": "https://www.basepowercompany.com/utilities", "retrieved": "2026-10-29"},
-        {"key": "upfront", "value": 695, "note": "Base's public offer: \"$695 and then $19/mo.\" Base's site says \"Base availability, pricing, and offers vary by address\" and \"pricing vary by state\", and shows these numbers next to an Oncor-territory plan.", "source": "https://www.basepowercompany.com/core", "retrieved": "2026-10-29"},
-        {"key": "memberFeeMonthly", "value": 19, "note": "Same published offer, which Base says varies by address and by state.", "source": "https://www.basepowercompany.com/core", "retrieved": "2026-10-29"},
-        {"key": "availabilityPct", "value": 96, "note": "Base's public claim: \"96% fleet availability\".", "source": "https://www.basepowercompany.com/utilities", "retrieved": "2026-10-29"},
+        {"key": "capexPerKwh", "value": 350, "note": "Base's public claim: the midpoint of \"Landed cost of storage ~$300-400 / kWh\" in the comparison table on Base's utilities page (that table cites EnergySage, Lazard and Wood Mac). That is the cost of storage as Base presents it to a utility, so it may include Base's margin and sit above what the battery costs Base to build.", "source": "https://www.basepowercompany.com/utilities", "retrieved": "2026-12-15"},
+        {"key": "upfront", "value": 695, "note": "Base's public offer to Oncor homes: one battery, installation fee $695, membership fee $19 a month. Offers vary by address: CoServ homes were offered $345 with the monthly fee waived (basepowercompany.com/coserv).", "source": "https://www.basepowercompany.com/oncor", "retrieved": "2026-12-15"},
+        {"key": "memberFeeMonthly", "value": 19, "note": "Same published offer to Oncor homes, for one battery. Offers vary by address.", "source": "https://www.basepowercompany.com/oncor", "retrieved": "2026-12-15"},
+        {"key": "availabilityPct", "value": 96, "note": "Base's public claim: \"96% fleet availability\", on its utilities page on 2026-10-29. The line was no longer on that page on 2026-12-15, so treat it as dated.", "source": "https://www.basepowercompany.com/utilities", "retrieved": "2026-10-29"},
         {"key": "retailMarginMonthly", "value": 22, "note": "Our math from Base's published price label, not Base's margin (which is not public): (7.7 cents/kWh energy charge on Base's Oncor battery-plan Electricity Facts Label dated 10/07/2026 - 3.70 cents load-weighted LZ_NORTH wholesale - 2.0 cents other supply cost, an assumption) x 1,096 kWh a month (2024 Texas residential average, EIA Table 5A) = $21.92, rounded to $22. Oncor delivery charges are passed through on the label, so they are not margin.", "source": "https://bpc-web-static-files.s3.us-east-2.amazonaws.com/efl/english-oncor-efl-core.pdf", "retrieved": "2026-11-04"}
       ]
     }

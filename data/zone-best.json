@@ -1,0 +1,68 @@
+{
+ "built": "2026-12-16",
+ "period": {
+  "start": "2025-10-01",
+  "endExclusive": "2026-10-01",
+  "asOf": "2026-10-19",
+  "timezone": "America/Chicago",
+  "expectedHours": 8760,
+  "description": "Latest twelve complete calendar months; current partial month excluded"
+ },
+ "spec": {
+  "capacity": 39.2,
+  "power": 20,
+  "efficiency": 0.88,
+  "reserve": 0.2,
+  "wear": 0,
+  "label": "Base Core: 20 kW / 39.2 kWh (Base utilities page); 88% round trip and 20% backup reserve are assumptions"
+ },
+ "about": "timer: zone-value.json, the fixed daily clock. best: the most the same battery could have earned on the same real-time prices with every price known in advance. No operator can reach it. Both are energy trading only.",
+ "method": "Dynamic program over stored energy in 320 levels, one step per hour, hourly average real-time load zone prices. 88% round trip, 20% backup reserve, 20 kW limit, starts and ends at the reserve.",
+ "sources": [
+  "https://www.ercot.com/mktinfo/prices",
+  "https://www.basepowercompany.com/utilities",
+  "/data/deployment/manifest.json"
+ ],
+ "zones": [
+  {
+   "id": "LZ_WEST",
+   "timer": 493.72,
+   "best": 971.92
+  },
+  {
+   "id": "LZ_RAYBN",
+   "timer": 462.8,
+   "best": 859.24
+  },
+  {
+   "id": "LZ_NORTH",
+   "timer": 460.26,
+   "best": 851.02
+  },
+  {
+   "id": "LZ_CPS",
+   "timer": 409.5,
+   "best": 828.49
+  },
+  {
+   "id": "LZ_LCRA",
+   "timer": 409.43,
+   "best": 828.41
+  },
+  {
+   "id": "LZ_AEN",
+   "timer": 388.69,
+   "best": 815.22
+  },
+  {
+   "id": "LZ_SOUTH",
+   "timer": 344.6,
+   "best": 748.97
+  },
+  {
+   "id": "LZ_HOUSTON",
+   "timer": 322.57,
+   "best": 681.23
+  }
+ ]
+}

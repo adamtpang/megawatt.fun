@@ -316,7 +316,8 @@
 
     const saved = store.get(key);
     if (saved && saved.text) { if (!use(saved.text, saved.name, true)) store.del(key); }
-    return { use: (text, name) => use(text, name, false) };
+    // clear: drop a loaded file, as if "Back to public data" was pressed. Nothing happens when none is loaded.
+    return { use: (text, name) => use(text, name, false), clear: () => { if (active) reset.click(); } };
   }
 
   root.YourData = Object.assign({ mount, download }, api);

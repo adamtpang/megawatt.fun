@@ -156,7 +156,7 @@ test('the page opens on the labelled example, offers one upload, and takes one f
   assert.match(html, /Upload your own parts list/);
   assert.ok(html.indexOf('id="bom-answer"') < html.indexOf('Upload your own parts list'), 'the answer comes before the upload');
   assert.equal(/id="yourdata"|lead_time_weeks|two file formats/i.test(html), false);
-  assert.match(fs.readFileSync(path.join(__dirname, '../bom-check.js'), 'utf8'), /run\(B\.DEMO_CSV, true\);\n  \}/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../bom-check.js'), 'utf8'), /run\(B\.DEMO_CSV, true\);\r?\n  \}/);
 });
 
 test('the page shows the new formula and no em dashes in the BOM files', () => {
