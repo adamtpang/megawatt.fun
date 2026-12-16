@@ -10,7 +10,19 @@
   let arbOverride = null;
   let zones = [];
   let zoneMeta = null;
+  let best = new Map(); // zone id to the most energy trading could have earned there (zone-best.json)
+  let edited = false;
+  let ownFile = null; // the "Use your own data" panel
   const PRESET = 'base_published';
+  // The few inputs shown up front, with the words a first-time reader needs. The rest are folded.
+  const KEY = {
+    capexPerKwh: 'Installed cost',
+    upfront: 'Member pays up front',
+    memberFeeMonthly: 'Member pays monthly',
+    retailMarginMonthly: 'Profit on the home\'s power bill',
+    ancPerKwYear: 'Grid services income',
+    ratePct: 'Loan interest rate',
+  };
 
   const usd = (x) => (Number.isFinite(x) ? `${x < 0 ? '-' : ''}$${Math.round(Math.abs(x)).toLocaleString('en-US')}` : 'n/a');
   const big = (x) => {
@@ -48,27 +60,29 @@
 
   function fields() { return defaults.groups.flatMap((g) => g.fields); }
 
+  function inputRow(f, label) {
+    const id = `in-${f.key}`;
+    // type=text: a number input hides what was typed when it is not a number, so the
+    // error could not name it. Validation is FinanceCore.validateFields, the API's rules.
+    const input = el('input', { id, name: f.key, type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', value: String(f.value), placeholder: String(f.value), 'aria-describedby': `err-${f.key}` });
+    const note = el('p', { class: 'fin-note' }, f.note);
+    const link = sourceLink(f);
+    if (link) note.append(' ', link, `, retrieved ${f.retrieved}.`);
+    return el('div', { class: 'fin-field' },
+      el('label', { for: id }, `${label || f.label} `, tag(f.kind, f)),
+      el('div', { class: 'fin-input' }, input, el('span', { class: 'fin-unit', text: f.unit })),
+      el('p', { class: 'fin-error', id: `err-${f.key}`, hidden: '' }),
+      el('details', { class: 'fin-why' }, el('summary', { text: 'Where this comes from' }), note));
+  }
+
   function buildInputs() {
-    const wrap = $('groups');
+    const top = $('key-fields'), wrap = $('groups');
+    top.textContent = '';
     wrap.textContent = '';
+    for (const k of Object.keys(KEY)) top.append(inputRow(fields().find((f) => f.key === k), KEY[k]));
     for (const g of defaults.groups) {
-      const fs = el('fieldset', { class: 'fin-group' }, el('legend', { text: g.title }));
-      for (const f of g.fields) {
-        const id = `in-${f.key}`;
-        // type=text: a number input hides what was typed when it is not a number, so the
-        // error could not name it. Validation is FinanceCore.validateFields, the API's rules.
-        const input = el('input', { id, name: f.key, type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', value: String(f.value), placeholder: String(f.value), 'aria-describedby': `err-${f.key}` });
-        const note = el('p', { class: 'fin-note' }, f.note);
-        const err = el('p', { class: 'fin-error', id: `err-${f.key}`, hidden: '' });
-        const link = sourceLink(f);
-        if (link) note.append(' ', link, `, retrieved ${f.retrieved}.`);
-        fs.append(el('div', { class: 'fin-field' },
-          el('label', { for: id }, `${f.label} `, tag(f.kind, f)),
-          el('div', { class: 'fin-input' }, input, el('span', { class: 'fin-unit', text: f.unit })),
-          err,
-          note));
-      }
-      wrap.append(fs);
+      const rest = g.fields.filter((f) => !KEY[f.key]);
+      if (rest.length) wrap.append(el('fieldset', { class: 'fin-group' }, el('legend', { text: g.title }), ...rest.map((f) => inputRow(f))));
     }
   }
 
@@ -96,6 +110,7 @@
 
   function setDefaults() {
     for (const f of fields()) $(`in-${f.key}`).value = String(f.value);
+    edited = false;
     $('revenueCase').value = defaults.revenueCaseDefault;
     if (zones.length) $('zone').value = F.pickZone(zones.map((z) => z.id), defaults.zoneDefault);
   }
@@ -118,6 +133,8 @@
     note.hidden = !bad;
     note.textContent = bad ? `${bad} input${bad === 1 ? ' is' : 's are'} not valid, so the results below are from the last valid inputs. Fix the field${bad === 1 ? '' : 's'} marked in red.` : '';
     $('results').classList.toggle('is-stale', !!bad);
+    // An error inside a closed section would be invisible, so open it.
+    if (bad && $('groups').querySelector('[aria-invalid="true"]')) $('more-inputs').open = true;
     if (bad) return null;
     const raw = Object.assign({ revenueCase: $('revenueCase').value }, values);
     const z = zones.find((x) => x.id === $('zone').value);
@@ -137,31 +154,65 @@
     if (!z || !z.market) return;
     n.classList.toggle('notice-red', z.market === F.NO_CHOICE);
     n.textContent = z.market === F.NO_CHOICE
-      ? `${z.id}: ${z.who}. No retail provider exists here to keep the arbitrage or a retail margin, so neither counts; the value goes to the utility. A battery company reaches it only through a utility partnership: try the toll case.`
-      : `${z.id}: ${z.who}. A retail provider (or an owner that is one) keeps the arbitrage and the retail margin.`;
+      ? `${z.id}: ${z.who}. Homes here cannot choose their power company, so the trading value and the power bill profit go to the utility and neither counts. A battery company gets paid only through a deal with that utility: under All the other inputs, set How the battery earns to a utility fee.`
+      : `${z.id}: ${z.who}. The home's power company keeps the trading value and the power bill profit, so this assumes the battery's owner is that company.`;
   }
 
   function kpi(label, value, sub) {
     return el('div', { class: 'card kpi' }, el('p', { class: 'kpi-label', text: label }), el('p', { class: 'kpi-value mono', text: value }), sub ? el('p', { class: 'kpi-sub', text: sub }) : null);
   }
 
-  function renderKpis(r, inp) {
-    const k = $('kpis');
-    k.textContent = '';
-    k.append(
-      kpi('Installed cost', usd(r.capex), inp.kwh > 0 ? `${usd(r.capex / inp.kwh)}/kWh` : 'no energy capacity'),
-      kpi('CFADS, year 1', usd(r.year1Cfads), `weakest year in term ${usd(r.minCfads)}`),
-      kpi('Debt', usd(r.debt), `${pct(r.debtPctCapex)} of cost`),
-      kpi('Equity', usd(r.equity), r.equity <= 0 && r.netCapex > 0
-        ? 'none: the loan covers the whole net cost (see What this means)'
-        : `after ${usd(r.upfront)} from the member and ${usd(r.itc)} from selling the tax credit`),
+  const signed = (x) => (Math.round(x) < 0 ? `${usd(-x)} short` : Math.round(x) > 0 ? `${usd(x)} ahead` : 'even');
+
+  // The top of the page: the loan, why, whether the battery earns back its cost, and how
+  // much of that depends on how well it trades.
+  function renderAnswer(r, inp) {
+    const a = F.answer(r);
+    const box = $('answer');
+    box.textContent = '';
+    box.append(el('h2', { text: a.head }), el('p', { text: a.why }));
+    const range = $('range');
+    range.textContent = '';
+    const top = inp.zone && r.counted.arb > 0 ? best.get(inp.zone) : null;
+    if (a.pays) box.append(el('p', { text: a.pays }));
+    if (r.counted.toll > 0) {
+      const guess = fields().find((f) => f.key === 'tollPerKwYear');
+      range.append(el('p', { class: 'notice' }, `This counts a utility fee of $${inp.tollPerKwYear} per kW a year${inp.tollPerKwYear === guess.value && guess.kind === 'assumption' ? ', which is our placeholder. These deals are private, so there is no public price. Type your own under All the other inputs.' : '.'}`));
+    }
+    if (!top || r.netCapex <= 0) return;
+    const hi = F.sizeDebt({ ...inp, arbPerYear: top });
+    const row = (name, f) => el('tr', {}, el('th', { scope: 'row', text: name }), el('td', { class: 'num mono', text: f(r) }), el('td', { class: 'num mono', text: f(hi) }));
+    range.append(
+      el('h3', { text: 'How much depends on trading well' }),
+      el('p', { class: 'fin-sub', text: 'A timer that charges at midday and sells at 7 PM is the simple case. The second column is the same battery on the same prices with every price spike known in advance. A real operator lands in between.' }),
+      el('table', { class: 'ds-table fin-table fin-range' },
+        el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'One battery' }), el('th', { scope: 'col', class: 'num', text: 'Daily timer' }), el('th', { scope: 'col', class: 'num', text: 'Best possible' }))),
+        el('tbody', {},
+          row('Energy trading, first year', (x) => usd(x.counted.arb)),
+          row('Loan', (x) => usd(x.debt)),
+          row('Owner puts in', (x) => usd(x.equity)),
+          row(`After ${r.life} years`, (x) => signed(x.returns.unlevered.net)))),
     );
+    if (defaults.preset === PRESET && r.counted.anc === 0) {
+      range.append(el('p', { class: 'fin-note' }, 'Base says it ', el('a', { href: 'https://www.basepowercompany.com/core', text: 'earns most of its income from grid support' }), ', and that its batteries respond to price surges. So the timer column leaves out the part of the business Base says matters most.'));
+    }
+  }
+
+  function renderFrom() {
+    const own = fields().some((f) => f.kind === 'yours') || arbOverride != null;
+    const on = defaults.preset === PRESET;
+    $('from-badge').textContent = (own ? 'Your file' : on ? 'Base\'s published figures' : 'Typical US costs') + (edited ? ', with your changes' : '');
+    $('reset').hidden = !edited;
+    $('start-generic').setAttribute('aria-pressed', !own && !on ? 'true' : 'false');
+    $('start-preset').setAttribute('aria-pressed', !own && on ? 'true' : 'false');
+  }
+
+  function renderBinding(r) {
     const b = $('binding');
     b.textContent = F.bindingText(r);
     b.dataset.binding = r.binding;
-    const noDebt = r.debt <= 0;
-    b.classList.toggle('notice-green', !noDebt);
-    b.classList.toggle('notice-red', noDebt);
+    b.classList.toggle('notice-green', r.debt > 0);
+    b.classList.toggle('notice-red', r.debt <= 0);
   }
 
   const explainOpts = () => ({ basis: F.lineBasis(defaults, arbOverride), retailDefault: publicField('retailMarginMonthly').value });
@@ -181,14 +232,14 @@
     const off = (k) => (r.counted[k] === 0 && r.full[k] > 0 ? `${usd(r.full[k])} not counted in this case` : null);
     t.append(el('tbody', {},
       row('Member fees', r.counted.member, null),
-      row('Retail energy margin', r.counted.retail, r.noChoice && r.full.retail ? 'not counted: no retail choice in this zone' : r.counted.retail === 0 ? 'left out (set to $0)' : 'only if the owner is the home\'s retail provider'),
+      row('Profit on the home\'s power bill', r.counted.retail, r.noChoice && r.full.retail ? 'not counted: no retail choice in this zone' : r.counted.retail === 0 ? 'left out (set to $0)' : 'only if the owner is the home\'s retail provider'),
       row('Utility toll', r.counted.toll, off('toll')),
-      row('Energy arbitrage', r.counted.arb, r.noChoice && r.full.arb > 0 && F.CASES[r.caseId].arb ? `${usd(r.full.arb)} goes to the utility in this zone` : off('arb') || 'derived from public prices with assumptions'),
-      row('Ancillary services (ADER)', r.counted.anc, off('anc')),
-      row('Operating cost', -r.opex, null, 'neg'),
-      row('CFADS', r.year1Cfads, null, 'total'),
+      row('Energy trading', r.counted.arb, r.noChoice && r.full.arb > 0 && F.CASES[r.caseId].arb ? `${usd(r.full.arb)} goes to the utility in this zone` : off('arb') || 'derived from public prices with assumptions'),
+      row('Grid services', r.counted.anc, off('anc')),
+      row('Running costs', -r.opex, null, 'neg'),
+      row('Cash after running costs', r.year1Cfads, null, 'total'),
       row('Yearly loan payment', -r.debtService, r.debt > 0 ? `${r.tenor} years at ${(r.rate * 100).toFixed(2)}%` : null, 'neg'),
-      row('Left for equity, year 1', r.year1Cfads - r.debtService, r.minDscr ? `lowest coverage ${r.minDscr.toFixed(2)}x` : null, 'total'),
+      row('Left for the owner', r.year1Cfads - r.debtService, r.minDscr ? `lowest coverage ${r.minDscr.toFixed(2)}x` : null, 'total'),
     ));
   }
 
@@ -232,8 +283,6 @@
       kpi('Unlevered IRR', p(u.irr), `NPV at ${Math.round(R.discountRate * 1000) / 10}%: ${usd(u.npv)}`),
       kpi('Equity IRR', e ? p(e.irr) : 'not defined', e ? `NPV at ${Math.round(R.discountRate * 1000) / 10}%: ${usd(e.npv)}` : 'no equity in on these numbers'),
     );
-    const card = $('returns-card');
-    card.classList.toggle('is-loss', !u.paysBack);
     const ul = $('returns-text');
     ul.textContent = '';
     for (const line of F.returnsText(r)) ul.append(el('li', { text: line }));
@@ -295,7 +344,7 @@
     }
     t.append(body);
     $('sens-sub').textContent = inp.revenueCase === 'merchant'
-      ? 'Rows: utility toll. Columns: interest rate. The merchant case does not count the toll, so rows match. Switch the revenue case to see the toll matter.'
+      ? 'Rows: utility toll. Columns: interest rate. The merchant case does not count the toll, so rows match. Choose a utility toll in the other inputs to see it matter.'
       : 'Rows: utility toll. Columns: interest rate. All other inputs as set.';
   }
 
@@ -319,7 +368,9 @@
     const inp = readInputs();
     if (!inp) return;
     const r = F.sizeDebt(inp);
-    renderKpis(r, inp);
+    renderAnswer(r, inp);
+    renderFrom();
+    renderBinding(r);
     renderZoneMarket();
     renderReturns(r);
     renderMeaning(r);
@@ -346,31 +397,19 @@
       $('zone').value = F.zoneAfterLoad({ zoneIds: zones.map((z) => z.id), current, fileZone, publicZone: publicDefaults.zoneDefault, reset: !!reset });
     }
     if (arb != null) $('zone-note').textContent = `Using your arbitrage value, $${Math.round(arb)} per battery per year. The zone list is ignored.`;
-    renderPresetState();
     update();
   }
 
-  /* "Load Base's published figures": Base's public claims as a labeled preset, never the default.
-     The button toggles back to the generic defaults. */
-  function renderPresetState() {
-    const on = defaults && defaults.preset === PRESET;
-    const btn = $('preset-btn'), note = $('preset-note');
-    const p = publicDefaults.presets && publicDefaults.presets[PRESET];
-    btn.hidden = !p;
-    if (!p) return;
-    btn.textContent = on ? 'Back to generic defaults' : 'Load Base\'s published figures';
-    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    note.hidden = !on;
-    note.textContent = on ? `Showing ${p.label}. ${p.about} Inputs tagged Company claim come from it; everything else stays generic.` : '';
-  }
-  function togglePreset() {
-    const on = defaults && defaults.preset === PRESET;
-    useDefaults(on ? publicDefaults : F.applyPreset(publicDefaults, PRESET), null, null, false);
+  /* The two starting points. Base's public claims are a labeled preset, never the default.
+     Choosing one starts clean: no loaded file, no edits, the default zone. */
+  function start(preset) {
+    if (ownFile) ownFile.clear();
+    useDefaults(preset ? F.applyPreset(publicDefaults, PRESET) : publicDefaults, null, null, true);
   }
 
   function mountYourData() {
     if (!window.YourData) return;
-    window.YourData.mount({
+    ownFile = window.YourData.mount({
       el: $('yourdata'),
       tool: 'finance',
       what: 'your own costs, revenue and loan terms',
@@ -391,23 +430,33 @@
 
   async function load() {
     try {
-      const [d, z] = await Promise.all([
+      const [d, z, zb] = await Promise.all([
         fetch('/data/finance-defaults.json').then((x) => { if (!x.ok) throw new Error(x.status); return x.json(); }),
         fetch('/data/zone-value.json').then((x) => { if (!x.ok) throw new Error(x.status); return x.json(); }),
+        // The range is an extra: without this file the page still answers.
+        fetch('/data/zone-best.json').then((x) => (x.ok ? x.json() : { zones: [] })).catch(() => ({ zones: [] })),
       ]);
       defaults = d;
       publicDefaults = d;
       zoneMeta = z;
+      best = new Map(zb.zones.map((x) => [x.id, x.best]));
       zones = (z.zones || []).slice().sort((a, b) => b.usdPerYear - a.usdPerYear);
       buildInputs();
       buildZones();
       setDefaults();
       renderLedger();
-      $('inputs').addEventListener('input', update);
-      $('inputs').addEventListener('change', update);
+      const onEdit = (e) => {
+        if (e.target.type === 'file') return; // the file picker has its own handler
+        edited = true;
+        update();
+        renderFrom();
+      };
+      $('inputs').addEventListener('input', onEdit);
+      $('inputs').addEventListener('change', onEdit);
       $('reset').addEventListener('click', () => { setDefaults(); update(); });
-      $('preset-btn').addEventListener('click', togglePreset);
-      renderPresetState();
+      $('start-preset').hidden = !(publicDefaults.presets && publicDefaults.presets[PRESET]);
+      $('start-generic').addEventListener('click', () => start(false));
+      $('start-preset').addEventListener('click', () => start(true));
       $('inputs').addEventListener('submit', (e) => e.preventDefault());
       $('status').hidden = true;
       $('app').hidden = false;
@@ -428,10 +477,13 @@
     }
   }
 
-  // The method notes sit behind a toggle on screen. A printed or saved copy shows them.
-  window.addEventListener('beforeprint', function () {
-    document.querySelectorAll('.fin-warn details').forEach(function (d) { d.open = true; });
+  // The details are folded on screen. A printed or saved copy shows them, then they fold back.
+  let opened = [];
+  window.addEventListener('beforeprint', () => {
+    opened = Array.from(document.querySelectorAll('.fin details:not([open])'));
+    for (const d of opened) d.open = true;
   });
+  window.addEventListener('afterprint', () => { for (const d of opened) d.open = false; opened = []; });
 
   load();
 })();

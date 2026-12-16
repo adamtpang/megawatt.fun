@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Battery Debt Financing</title>
-<meta name="description" content="How much debt one home battery, and a fleet, can carry from its unit economics. Every number is sourced or labeled as an assumption. Independent, not affiliated with Base Power.">
+<title>Battery loan calculator</title>
+<meta name="description" content="How much a lender would lend on one leased home battery, what sets the limit, and whether the battery earns back its cost. Every number is sourced or labeled as an assumption. Independent, not affiliated with Base Power.">
 <meta name="theme-color" content="#1e4d2b">
 <link rel="canonical" href="https://megawatt.fun/financing">
-<meta property="og:title" content="Battery Debt Financing">
-<meta property="og:description" content="How much debt one home battery, and a fleet, can carry from its unit economics. Every number is sourced or labeled as an assumption. Independent, not affiliated with Base Power.">
+<meta property="og:title" content="Battery loan calculator">
+<meta property="og:description" content="How much a lender would lend on one leased home battery, what sets the limit, and whether the battery earns back its cost. Every number is sourced or labeled as an assumption. Independent, not affiliated with Base Power.">
 <meta property="og:url" content="https://megawatt.fun/financing">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.ico">
-<!--og--><meta property="og:site_name" content="megawatt.fun"><meta property="og:image" content="https://megawatt.fun/og.png?v=3"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How long a Base Power home battery install takes in Austin, from permit application to a passed final inspection, for the city and by ZIP code. megawatt.fun by Adam Pang."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battery Debt Financing"><meta name="twitter:description" content="How much debt one home battery, and a fleet, can carry from its unit economics. Every number is sourced or labeled as an assumption. Independent, not affiliated with Base Power."><meta name="twitter:image" content="https://megawatt.fun/og.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><!--/og--><link rel="preload" href="/fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!--og--><meta property="og:site_name" content="megawatt.fun"><meta property="og:image" content="https://megawatt.fun/og.png?v=3"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="How long a Base Power home battery install takes in Austin, from permit application to a passed final inspection, for the city and by ZIP code. megawatt.fun by Adam Pang."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Battery loan calculator"><meta name="twitter:description" content="How much a lender would lend on one leased home battery, what sets the limit, and whether the battery earns back its cost. Every number is sourced or labeled as an assumption. Independent, not affiliated with Base Power."><meta name="twitter:image" content="https://megawatt.fun/og.png?v=3"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><!--/og--><link rel="preload" href="/fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/finance.css">
 <script src="/finance-core.js" defer></script>
 <script src="/yourdata.js" defer></script>
@@ -24,122 +24,106 @@
 
 <main class="fin" id="main">
   <section class="fin-intro">
-    <p class="eyebrow">Unit economics to capital stack</p>
-    <h1>Battery debt financing</h1>
-    <p class="lede">How much a lender could lend against one generic leased home battery, and against a fleet, from the cash the battery earns, after the member's payment and the federal storage tax credit, and whether the battery pays back at all. Change any input. The page redoes the math as you type.</p>
-    <div class="notice fin-warn" role="note">
-      <p><strong>A generic model, not any company's books.</strong> This site is not affiliated with Base Power or any battery company. The defaults are generic: installed cost from NREL's public cost benchmark, statewide retail and delivery prices from EIA, ERCOT prices, and labeled assumptions for the lease terms, lender terms, the toll and operating cost. One company's published figures are available as an optional preset, labeled as that company's public claims, not its economics.</p>
-      <details><summary>What drives the default answer, and how each input is labeled</summary>
-      <p><strong>What drives the default answer:</strong> a retail energy margin (derived from EIA and ERCOT data with one labeled cost assumption), ERCOT energy arbitrage (derived from public prices with assumptions) and member fees (an assumption) carry the loan, and the 30% tax credit, sold at a market discount, cuts what must be funded. The default assumes the battery's owner is also the home's retail provider, which only exists in zones with retail choice; a third-party owner should set the retail margin to 0. The default case is merchant, so the utility toll placeholder does not count. On the generic defaults the battery does not pay back; "Does it pay?" says by how much and what is left out.</p>
-      <p>Each input says <span class="badge badge-green">Sourced</span> (public number with a link, sometimes with our stated math), <span class="badge badge-yellow">Assumption</span> (our placeholder, or our math with a labeled assumption) or, after you load the preset, <span class="badge badge-preset">Company claim</span> (a figure a company published about itself).</p>
-      </details>
-    </div>
-    <div id="yourdata"></div>
+    <p class="eyebrow">Battery loan calculator</p>
+    <h1>How much would a lender lend on one home battery?</h1>
+    <p class="lede">A lender looks at the cash a battery brings in each year. Pick a starting point, change any number, and the loan updates as you type.</p>
   </section>
 
   <p class="notice fin-status" id="status" role="status" aria-live="polite">Loading inputs...</p>
 
-  <div class="fin-grid" id="app" hidden>
-    <form class="card fin-inputs" id="inputs" aria-labelledby="inputs-title" novalidate>
-      <div class="fin-inputs-head">
-        <h2 id="inputs-title">Inputs, per battery</h2>
-        <div class="fin-head-btns">
-          <button type="button" class="btn btn-outline btn-sm" id="preset-btn" aria-pressed="false" hidden>Load Base's published figures</button>
-          <button type="button" class="btn btn-outline btn-sm" id="reset">Reset</button>
-        </div>
+  <div id="app" hidden>
+    <div class="fin-start" role="group" aria-label="Starting point">
+      <button type="button" class="fin-start-btn" id="start-generic" aria-pressed="true"><strong>Typical US costs</strong><span>From public studies. Likely high for a battery this size.</span></button>
+      <button type="button" class="fin-start-btn" id="start-preset" aria-pressed="false" hidden><strong>Base's published figures</strong><span>What Base Power says on its website, not its books.</span></button>
+    </div>
+
+    <div class="fin-grid">
+      <div class="fin-results" id="results">
+        <p class="notice notice-red fin-invalid" id="invalid" role="alert" hidden></p>
+        <section class="card fin-card" id="answer-card" aria-label="The loan">
+          <p class="fin-from"><span class="badge badge-yellow" id="from-badge">Typical US costs</span></p>
+          <div id="answer" role="status"></div>
+          <div id="range"></div>
+        </section>
       </div>
-      <p class="notice fin-preset-note" id="preset-note" role="status" hidden></p>
 
-      <fieldset class="fin-group">
-        <legend>What earns the cash</legend>
-        <div class="fin-field">
-          <label for="revenueCase">Revenue case <span class="badge badge-yellow">Assumption</span></label>
-          <select id="revenueCase" name="revenueCase">
-            <option value="toll">Tolled to a utility (toll counts, arbitrage and reserves go to the utility)</option>
-            <option value="merchant">Merchant in ERCOT (arbitrage and ancillary services count, no toll)</option>
-            <option value="stacked">Stacked, upper bound (all count; double counts dispatch)</option>
-          </select>
-          <p class="fin-note">A toll is a contract in which a utility pays the battery owner for the right to dispatch the battery, usually on a pay-for-performance basis. Whoever holds the toll usually controls dispatch, so toll and arbitrage rarely both go to the owner. In a city-utility or co-op zone (no retail choice) a utility contract like this is the only way a battery company shares the battery's value.</p>
+      <form class="card fin-card fin-inputs" id="inputs" aria-labelledby="inputs-title" novalidate>
+        <div class="fin-inputs-head">
+          <h2 id="inputs-title">Change the numbers</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="reset" hidden>Undo changes</button>
         </div>
+        <div id="key-fields"></div>
         <div class="fin-field">
-          <label for="zone">Energy arbitrage zone <span class="badge badge-yellow">Derived from public prices with assumptions</span></label>
+          <label for="zone">Where in Texas</label>
           <select id="zone" name="zone"></select>
-          <p class="fin-note" id="zone-note">Energy arbitrage only, 12 real ERCOT months, from <a href="/data/zone-value.json">our zone value file</a>.</p>
-          <p class="fin-note">The arbitrage value is derived from public ERCOT prices with assumptions, not a published number: a fixed charge and discharge clock (10 AM to 2 PM in, 7 to 9 PM out), 88% round trip efficiency and a 20% backup reserve.</p>
           <p class="notice fin-note fin-zone-market" id="zone-market" role="status" hidden></p>
-          <p class="fin-note"><strong>Zones without retail choice.</strong> LZ_AEN (Austin Energy), LZ_CPS (CPS Energy, San Antonio), LZ_LCRA (LCRA's wholesale customers, mostly cities and co-ops) and LZ_RAYBN (Rayburn Country Electric Cooperative) are what ERCOT calls Non-Opt-In Entity load zones (<a href="https://www.ercot.com/files/docs/2019/06/14/932NPRR-04_PRS_Report_061319.doc">Protocols 3.4.3</a>; <a href="https://www.ercot.com/files/docs/2025/12/04/13.2-Non-Opt-In-Entity-NOIE-Load-Zone-Changes-Request-of-Lamar-Electric-Cooperative-REVISED.pdf">ERCOT board item 13.2, December 2025</a>). Texas law leaves retail choice to each city utility (<a href="https://texas.public.law/statutes/tex._util._code_section_40.051">PURA 40.051</a>) and co-op board (<a href="https://texas.public.law/statutes/tex._util._code_section_41.051">PURA 41.051</a>), and these have not opted in. No retail provider exists there to keep the arbitrage or a retail margin: the value goes to the utility, so the model counts neither and points to the toll case. The other four zones are mostly retail choice, with some city and co-op pockets.</p>
-          <p class="fin-note"><strong>Who keeps the export value.</strong> At up to 20 kW from 7 to 9 PM, most of the discharge is more than a home uses, so it flows out through the meter. In ERCOT, a home battery of 1 MW or less that is not registered with ERCOT is an Unregistered Distributed Generator (the Nodal Protocols' Section 2 counts energy storage as distributed generation). Its metered outflow is subtracted from the settlement load of the home's retail provider (<a href="https://www.ercot.com/mktrules/nprotocols/current">Nodal Protocols</a> 11.4.4.3), and the provider pays for that load at the real-time load-zone price (6.6.3.2). So:</p>
-          <ul class="fin-note fin-cases">
-            <li><strong>(a) The owner is the home's retail provider</strong> (its REP and load-serving entity). Every kWh the battery discharges, used at home or exported, cuts that provider's load-zone purchases at the load-zone price, and every kWh it charges adds to them. The arbitrage line is kept through the provider's own settlement. No ADER aggregation is needed for it.</li>
-            <li><strong>(b) The owner is a third party, not the retail provider.</strong> The same cut lands on whichever provider serves the home. The owner gets the value only by contract with that provider, or by registering the battery with ERCOT as a settlement-only resource through a QSE. Texas rule 16 TAC 25.217(f)(2) lets owners of renewable distributed generation sell outflow to their REP "at a value to which both parties agree"; we found no rule that makes a REP buy battery outflow at any price.</li>
-            <li><strong>(c) <a href="https://www.ercot.com/mktrules/pilots/ader">ERCOT's ADER pilot</a></strong> is the route to ancillary services (Non-Spin and ECRS so far) and to dispatch as an aggregated resource. It is not needed for the energy value in (a).</li>
-          </ul>
-          <p class="fin-note">Not settled by these sources: the reduction in 11.4.4.3 is written for premises the wires utility has flagged as having distributed generation (a DG profile segment), so it depends on the battery being reported at interconnection; and distribution loss factors shift the value by a few percent. Not modeled.</p>
         </div>
-      </fieldset>
-      <div id="groups"></div>
-    </form>
+        <details class="fin-fold" id="more-inputs">
+          <summary>All the other inputs</summary>
+          <div class="fin-field">
+            <label for="revenueCase">How the battery earns <span class="badge badge-yellow">Assumption</span></label>
+            <select id="revenueCase" name="revenueCase">
+              <option value="merchant">Trades in the ERCOT market</option>
+              <option value="toll">A utility pays a fee to control it (a toll)</option>
+              <option value="stacked">Both, an upper bound that counts some energy twice</option>
+            </select>
+            <p class="fin-note">A toll is a contract in which a utility pays the battery owner for the right to dispatch the battery, usually on a pay-for-performance basis. Whoever holds the toll usually controls dispatch, so toll and arbitrage rarely both go to the owner. In a city-utility or co-op zone (no retail choice) a utility contract like this is the only way a battery company shares the battery's value.</p>
+          </div>
+          <div id="groups"></div>
+        </details>
+        <div id="yourdata"></div>
+      </form>
+    </div>
 
-    <div class="fin-results" id="results">
-      <p class="notice notice-red fin-invalid" id="invalid" role="alert" hidden></p>
-      <section class="card fin-card" aria-labelledby="kpi-title">
-        <h2 id="kpi-title">Per battery</h2>
-        <div class="kpis" id="kpis" aria-live="polite"></div>
-        <p class="notice notice-green fin-binding" id="binding" aria-live="polite"></p>
-      </section>
-
-      <section class="card fin-card fin-returns" id="returns-card" aria-labelledby="returns-title">
-        <h2 id="returns-title">Does it pay?</h2>
-        <p class="fin-sub">The whole battery (unlevered): pay the net cost in year 0, get CFADS every year of life. Equity: put in the equity, get CFADS after loan payments. NPV at the discount rate input. No taxes, depreciation, residual value or escalators.</p>
-        <div class="kpis" id="returns-kpis" aria-live="polite"></div>
-        <ul class="fin-list" id="returns-text" aria-live="polite"></ul>
-      </section>
-
-      <section class="card fin-card fin-meaning" aria-labelledby="meaning-title">
-        <h2 id="meaning-title">What this means</h2>
-        <ul id="meaning" aria-live="polite"></ul>
-      </section>
-
-      <section class="card fin-card" aria-labelledby="cf-title">
-        <h2 id="cf-title">Cash flow available for debt service</h2>
-        <p class="fin-sub">CFADS = revenue minus operating cost, before the loan. Year 1, per battery.</p>
+    <section class="card fin-card fin-wide" aria-labelledby="cf-title">
+      <h2 id="cf-title">Where the cash comes from</h2>
+      <p class="fin-sub">One battery, first year, with energy trading on a daily timer.</p>
+      <div class="fin-two">
         <table class="ds-table fin-table" id="cf-table"></table>
         <figure class="fin-chart">
           <div id="cf-chart"></div>
-          <figcaption>Bars: CFADS each year of life. Line: yearly loan payment. Gap between them is the cushion.</figcaption>
+          <figcaption>Bars: cash after running costs, each year of the battery's life. Dashed line: the yearly loan payment. The gap between them is the lender's cushion.</figcaption>
         </figure>
-      </section>
+      </div>
+    </section>
 
-      <section class="card fin-card" aria-labelledby="sizing-title">
-        <h2 id="sizing-title">How the loan is sized</h2>
-        <p class="fin-sub">Lenders take the lower of two limits: what cash flow can repay, and a share of what the asset cost.</p>
+    <section class="card fin-card fin-wide" aria-label="The details">
+      <details class="fin-fold">
+        <summary>How the loan is worked out</summary>
+        <p class="fin-sub">Lenders take the lower of two limits: what the cash can repay, and a share of what the battery cost.</p>
         <ol class="fin-steps" id="sizing"></ol>
-      </section>
-
-      <section class="card fin-card" aria-labelledby="fleet-title">
-        <h2 id="fleet-title">Fleet scale</h2>
-        <p class="fin-sub">Same unit math, multiplied. Assumes every battery looks like the average one.</p>
+        <p class="notice notice-green fin-binding" id="binding"></p>
+      </details>
+      <details class="fin-fold" id="returns-card">
+        <summary>Does the battery earn back its cost?</summary>
+        <p class="fin-sub">The whole battery (unlevered): pay the net cost in year 0, get the yearly cash every year of life. Equity: put in the equity, get the yearly cash after loan payments. NPV at the discount rate input. No taxes, depreciation, residual value or escalators.</p>
+        <div class="kpis" id="returns-kpis"></div>
+        <ul class="fin-list" id="returns-text"></ul>
+      </details>
+      <details class="fin-fold">
+        <summary>A whole fleet, and 100 MW</summary>
+        <p class="fin-sub">The same battery, multiplied. Assumes every battery looks like this one. Change the fleet size in the other inputs.</p>
         <div class="fin-scroll"><table class="ds-table fin-table fin-fleet" id="fleet"></table></div>
         <p class="fin-note">100 MW view: 100,000 kW divided by the power input per battery. Nameplate power, before availability.</p>
-      </section>
-
-      <section class="card fin-card" aria-labelledby="sens-title">
-        <h2 id="sens-title">Sensitivity: debt per battery</h2>
-        <p class="fin-sub" id="sens-sub">Rows: utility toll. Columns: interest rate. All other inputs as set.</p>
+      </details>
+      <details class="fin-fold">
+        <summary>If the interest rate or the utility toll changes</summary>
+        <p class="fin-sub" id="sens-sub">Loan per battery. Rows: utility toll. Columns: interest rate. All other inputs as set.</p>
         <div class="fin-scroll"><table class="ds-table fin-table fin-sens" id="sens"></table></div>
         <p class="fin-note"><span class="key key-dscr"></span> cash flow limits the loan <span class="key key-cap"></span> advance cap limits it <span class="key key-none"></span> no debt</p>
-      </section>
-    </div>
-  </div>
-
-  <section class="card fin-card fin-wide" aria-labelledby="ledger-title">
-    <h2 id="ledger-title">Real vs assumed</h2>
-    <p class="fin-sub">Every default on this page, and where it comes from.</p>
-    <div class="fin-scroll"><table class="ds-table fin-table fin-ledger" id="ledger"></table></div>
-  </section>
-
-  <section class="card fin-card fin-wide" aria-labelledby="method-title">
-    <h2 id="method-title">Method and what is left out</h2>
+      </details>
+      <details class="fin-fold">
+        <summary>What drives this answer, line by line</summary>
+        <ul class="fin-list" id="meaning"></ul>
+      </details>
+      <details class="fin-fold">
+        <summary>Every number and where it comes from</summary>
+        <p>Each input says <span class="badge badge-green">Sourced</span> (public number with a link, sometimes with our stated math), <span class="badge badge-yellow">Assumption</span> (our placeholder, or our math with a labeled assumption) or, after you load the preset, <span class="badge badge-preset">Company claim</span> (a figure a company published about itself).</p>
+        <div class="fin-scroll"><table class="ds-table fin-table fin-ledger" id="ledger"></table></div>
+      </details>
+      <details class="fin-fold">
+        <summary>Method and what is left out</summary>
+        <p class="fin-note"><strong>A generic model, not any company's books.</strong> This site is not affiliated with Base Power or any battery company. The starting case assumes the battery's owner is also the home's retail provider, which only exists in zones with retail choice; a third-party owner should set the retail margin to 0. The utility toll does not count unless you choose it.</p>
     <ul class="fin-list">
       <li><strong>Debt sizing.</strong> Level yearly payment over the loan term. The payment is the weakest year's CFADS inside the term, divided by the target DSCR. Debt is the present value of that payment at the interest rate. Then the loan is capped at the advance rate times installed cost, and never above cost minus the member's upfront payment.</li>
       <li><strong>Tax credit.</strong> The federal investment tax credit for energy storage (IRC 48E) goes to the owner of a leased battery. The model treats it the simplest standard way: the owner sells the credit for cash when the battery goes into service (a transfer under IRC 6418), at the credit sale price (default 89.5 cents per dollar, Crux's 2026-vintage ITC average), and that cash lowers the net cost that debt and equity must fund. That is a simplification. Real lenders usually fund the credit separately, with a bridge loan sized on the credit and repaid when it sells, and size the term loan on cash flow and an advance rate on the full installed cost. The advance cap here already applies to the full cost, so the credit only changes the debt when the net-cost cap binds; when it does, equity shows $0 and the page says why. Left out: the months between paying for the battery and getting paid for the credit, bridge loan interest, five-year recapture risk and the insurance buyers ask for, the depreciation basis cut, bonus adders, and tax equity partnerships.</li>
@@ -148,6 +132,7 @@
       <li><strong>Tax credit size risk.</strong> The 30% rate without the wage and apprenticeship tests rests on each battery being a facility under 1 MW. <a href="https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol1/pdf/CFR-2025-title26-vol1-sec1-48E-3.pdf">Treas. Reg. 1.48E-3(c)(4)(ii)</a> counts storage units as one facility for this test when they have the same or related owners, the same placed-in-service year and a shared point of interconnection or end user. Batteries at separate homes usually share neither, but common ownership, financing and aggregated dispatch are a risk to check with tax counsel, not a conclusion.</li>
       <li><strong>Fade</strong> cuts toll and arbitrage each year. Member fees stay flat. No inflation on anything.</li>
       <li><strong>Energy arbitrage</strong> is derived from public prices with assumptions, not a published number. It uses a fixed daily clock, 88% round trip efficiency and a 20% backup reserve: charge 10 AM to 2 PM, discharge 7 to 9 PM, Central time, every day, settled at the load zone real-time price. The value comes from the zone value file, which shows the schedule and method. Most of that discharge is export. For an unregistered battery of 1 MW or less, ERCOT settles outflow as a cut to the settlement load of the home's retail provider at the real-time load-zone price (Nodal Protocols Section 2, definitions of Distributed Generator and Unregistered Distributed Generator; 11.4.4.3, load reduction for excess from other distributed generators; 6.6.3.2(1)(g), Adjusted Metered Load charged at the load-zone price). So the full line belongs to an owner that is the home's retail provider (case a above). A third-party owner (case b) earns it only through a contract with that provider or by registering the battery with ERCOT (a Settlement Only Distribution Generator, 6.6.3.8, whose storage-majority sites keep load-zone pricing under 6.6.3.2(1)(j)). ADER (case c) adds ancillary services, not this energy value. No capacity value. It is not any company's revenue.</li>
+      <li><strong>The trading range.</strong> "Daily timer" is the energy arbitrage value above. "Best possible" is the most the same battery could have earned on the same 12 months of real-time load zone prices if every price had been known in advance, with the same 20% reserve, losses and power limit (<a href="/data/zone-best.json">data and method</a>). Nobody can reach it, so a real operator lands between the two. The loan at the top of the page uses the timer.</li>
       <li><strong>Retail energy margin</strong> defaults to $63 a month: (16.66 cents, what retail providers billed ERCOT homes in 2024 - 5.21 cents delivery charges billed by the wires utilities - 3.70 cents load-weighted LZ_NORTH wholesale price - 2.0 cents other supply cost, an assumption) x 1,097 kWh a month, all from EIA-861 except the wholesale price (our math on ERCOT data). It is a gross margin, before the provider's own cost to serve, so treat it as the high end. It uses the home's whole usage before the battery, and the arbitrage line values the battery's own charge and discharge at the same load-zone price, so the two add up without counting a kWh twice. It belongs only to an owner that is the home's retail provider, and only where retail choice exists; set it to 0 for a third-party owner.</li>
       <li><strong>Ancillary services</strong> (ERCOT reserves such as Non-Spin and ECRS, reached by home batteries only through the ADER pilot, where ECRS was fully subscribed in September 2026) are one input in $ per kW-year, $0 by default because no public number gives what an aggregated home battery nets. A battery cannot sell the same kWh twice: a kW held as reserve in an hour cannot also discharge for arbitrage that hour. So the input is the extra value after the arbitrage it displaces (for example, reserve sold in the 22 hours outside the discharge window), and the model adds it to arbitrage. It counts in the merchant and stacked cases, not the toll case, with availability and fade applied.</li>
       <li><strong>Inputs</strong> are checked the same way on this page and in the API: plain decimal numbers within each field's limits. A blank field keeps its default. An invalid field shows an error and the results wait until it is fixed.</li>
@@ -156,17 +141,29 @@
       <li><strong>Fleet</strong> is the unit result times a count. Real lenders look at the whole pool, with concentration limits and performance history.</li>
     </ul>
     <p class="fin-note">Math lives in <a href="/finance-core.js">finance-core.js</a>, tested in Node. Defaults live in <a href="/data/finance-defaults.json">finance-defaults.json</a>.</p>
-  </section>
-
-  <section class="card fin-card fin-wide" aria-labelledby="sources-title">
-    <h2 id="sources-title">Sources</h2>
+        <h3>Energy trading: who keeps the value</h3>
+        <p class="fin-note" id="zone-note">Energy trading only, 12 real ERCOT months, from <a href="/data/zone-value.json">our zone value file</a>. Derived from public prices with assumptions.</p>
+    <p class="fin-note">The arbitrage value is derived from public ERCOT prices with assumptions, not a published number: a fixed charge and discharge clock (10 AM to 2 PM in, 7 to 9 PM out), 88% round trip efficiency and a 20% backup reserve.</p>
+    <p class="fin-note"><strong>Zones without retail choice.</strong> LZ_AEN (Austin Energy), LZ_CPS (CPS Energy, San Antonio), LZ_LCRA (LCRA's wholesale customers, mostly cities and co-ops) and LZ_RAYBN (Rayburn Country Electric Cooperative) are what ERCOT calls Non-Opt-In Entity load zones (<a href="https://www.ercot.com/files/docs/2019/06/14/932NPRR-04_PRS_Report_061319.doc">Protocols 3.4.3</a>; <a href="https://www.ercot.com/files/docs/2025/12/04/13.2-Non-Opt-In-Entity-NOIE-Load-Zone-Changes-Request-of-Lamar-Electric-Cooperative-REVISED.pdf">ERCOT board item 13.2, December 2025</a>). Texas law leaves retail choice to each city utility (<a href="https://texas.public.law/statutes/tex._util._code_section_40.051">PURA 40.051</a>) and co-op board (<a href="https://texas.public.law/statutes/tex._util._code_section_41.051">PURA 41.051</a>), and these have not opted in. No retail provider exists there to keep the arbitrage or a retail margin: the value goes to the utility, so the model counts neither and points to the toll case. The other four zones are mostly retail choice, with some city and co-op pockets.</p>
+    <p class="fin-note"><strong>Who keeps the export value.</strong> At up to 20 kW from 7 to 9 PM, most of the discharge is more than a home uses, so it flows out through the meter. In ERCOT, a home battery of 1 MW or less that is not registered with ERCOT is an Unregistered Distributed Generator (the Nodal Protocols' Section 2 counts energy storage as distributed generation). Its metered outflow is subtracted from the settlement load of the home's retail provider (<a href="https://www.ercot.com/mktrules/nprotocols/current">Nodal Protocols</a> 11.4.4.3), and the provider pays for that load at the real-time load-zone price (6.6.3.2). So:</p>
+    <ul class="fin-note fin-cases">
+      <li><strong>(a) The owner is the home's retail provider</strong> (its REP and load-serving entity). Every kWh the battery discharges, used at home or exported, cuts that provider's load-zone purchases at the load-zone price, and every kWh it charges adds to them. The arbitrage line is kept through the provider's own settlement. No ADER aggregation is needed for it.</li>
+      <li><strong>(b) The owner is a third party, not the retail provider.</strong> The same cut lands on whichever provider serves the home. The owner gets the value only by contract with that provider, or by registering the battery with ERCOT as a settlement-only resource through a QSE. Texas rule 16 TAC 25.217(f)(2) lets owners of renewable distributed generation sell outflow to their REP "at a value to which both parties agree"; we found no rule that makes a REP buy battery outflow at any price.</li>
+      <li><strong>(c) <a href="https://www.ercot.com/mktrules/pilots/ader">ERCOT's ADER pilot</a></strong> is the route to ancillary services (Non-Spin and ECRS so far) and to dispatch as an aggregated resource. It is not needed for the energy value in (a).</li>
+    </ul>
+    <p class="fin-note">Not settled by these sources: the reduction in 11.4.4.3 is written for premises the wires utility has flagged as having distributed generation (a DG profile segment), so it depends on the battery being reported at interconnection; and distribution loss factors shift the value by a few percent. Not modeled.</p>
+      </details>
+      <details class="fin-fold">
+        <summary>Sources</summary>
     <ul class="fin-list fin-sources">
       <li><a href="https://static-cdn.publive.online/saur-energy/media/pdf_files/2023/10u.s.-solar-photovoltaic-system-and-energy-storage-cost-benchmarks-with-minimum-sustainable-price-analysis_-q1-2023.pdf">NREL, U.S. Solar Photovoltaic System and Energy Storage Cost Benchmarks, Q1 2023</a> (Ramasamy et al., NREL/TP-7A40-87303, September 2023; mirror copy, retrieved 2026-11-04). Table 3, modeled market price, 2022 dollars: 8 kW rooftop PV $2.68/W; with a 5 kW / 12.5 kWh battery $4.70/W. Our math: ($4.70 - $2.68) x 8,000 W / 12.5 kWh = $1,293/kWh, the generic installed cost default.</li>
       <li><a href="https://eta-publications.lbl.gov/sites/default/files/2026-08/distributed_solar_storage-2026_data_update_final.pdf">Lawrence Berkeley National Laboratory, U.S. Distributed Solar and Storage, 2026 Data Update</a> (August 2026). Median residential battery 13.5 kWh in 2025; among cash-purchase homes, paired PV plus storage priced $2.1/W above PV alone (mostly California data). A cross-check, not used in the math.</li>
       <li><a href="https://www.eia.gov/electricity/data/eia861/">EIA-861, 2024 data</a> (retrieved 2026-11-04). Sales to ultimate customers, Texas, ERCOT, retail power marketers, residential: $15.27 billion, 91.6 million MWh, 6.96 million customers (16.66 cents/kWh, 1,097 kWh a month). Delivery companies, Texas, residential: 5.21 cents/kWh.</li>
       <li><a href="https://www.solarpowerworldonline.com/2026/08/texas-homeowners-can-lease-tesla-powerwall-batteries-straight-from-company/">Solar Power World, "Texas homeowners can lease Tesla Powerwall batteries straight from company"</a> (2026-08-13, retrieved 2026-11-04): two Powerwall units for $35 a month with $0 installation, in areas of Texas with retail choice, with a Tesla Electric fixed plan. One published lease, used as the generic member fee and upfront assumption.</li>
-      <li><strong>Battery size, and the optional preset:</strong> <a href="https://www.basepowercompany.com/utilities">Base Power, utilities page</a> (retrieved 2026-10-29). Base Core 20 kW / 39.2 kWh, the size the zone arbitrage values were simulated for ("Our proprietary residential BESS (20 kW / 39.2 kWh)"). "Landed cost of storage": Base about $300 to $400 per kWh (used here as a cost basis; as a cost shown to utilities it may include Base's margin), utility-scale about $200 to $400 per kWh, traditional battery VPPs about $1,100 per kWh (Base cites EnergySage, Lazard, Wood Mac). "24/7 dispatchable up to 500 cycles a year", "96% fleet availability", "Field-demonstrated &lt;5% forced outage rate". Tolling and build-transfer structures.</li>
-      <li><strong>Optional preset only:</strong> <a href="https://www.basepowercompany.com/core">Base Power, Base Core page</a> (retrieved 2026-10-29, rechecked 2026-11-04). "Whole home backup for only $695 and then $19/mo.", shown with an Oncor-territory plan. The same site says "Base availability, pricing, and offers vary by address" and "Product availability, system configurations, and pricing vary by state."</li>
+      <li><strong>Battery size, and the optional preset:</strong> <a href="https://www.basepowercompany.com/utilities">Base Power, utilities page</a> (retrieved 2026-10-29). Base Core 20 kW / 39.2 kWh, the size the zone arbitrage values were simulated for ("Our proprietary residential BESS (20 kW / 39.2 kWh)"). "Landed cost of storage": Base about $300 to $400 per kWh (used here as a cost basis; as a cost shown to utilities it may include Base's margin), utility-scale about $200 to $400 per kWh, traditional battery VPPs about $1,100 per kWh (Base cites EnergySage, Lazard, Wood Mac). "96% fleet availability". Tolling and build-transfer structures. Rechecked 2026-12-15: the battery size, the cost range and both structures are still there; the availability line is not.</li>
+      <li><strong>Optional preset only:</strong> <a href="https://www.basepowercompany.com/oncor">Base Power, Oncor page</a> (retrieved 2026-12-15): for one battery, "Installation fee $695", "Membership fee $19/month". Offers differ by address: <a href="https://www.basepowercompany.com/coserv">CoServ homes</a> were offered $345 with the monthly fee waived.</li>
+      <li><a href="https://www.basepowercompany.com/core">Base Power, Base Core page</a> (retrieved 2026-12-15): "Base earns most of its income from grid support". <a href="https://www.basepowercompany.com/blog/how-base-charges-and-discharges-its-batteries">How Base charges and discharges its batteries</a> (retrieved 2026-12-15): its software responds to price surges, it aims to keep at least 20% in reserve, and it puts the battery's life at 10 to 15 years. Used to explain the trading range and to check the reserve and life assumptions, not in the math.</li>
+      <li><a href="https://investors.sunrun.com/news-events/press-releases/detail/377/sunrun-prices-267-million-securitization-of-residential">Sunrun, "Sunrun Prices $267 Million Securitization of Residential Solar and Storage Assets"</a> (August 4, 2026, retrieved 2026-12-15): A- rated notes at a 6.28% coupon, a 74.2% advance rate on the value of the contracted payments, 37,595 systems. A check on the lender inputs, not used in the math.</li>
       <li><a href="https://www.crux.com/blog/1q2026-market-update-qa-josh-price">Crux, 1Q2026 market update Q&amp;A</a> (updated 2026-05-04, retrieved 2026-11-04). "For 2025 ITCs, pricing averaged $0.909"; for 2026, "ITC pricing dropped slightly, by 0.6% to $0.895".</li>
       <li><a href="https://www.ercot.com/mktrules/pilots/ader">ERCOT, Aggregate Distributed Energy Resource (ADER) pilot project</a> (PUCT Project No. 53911, retrieved 2026-11-04). An ADER is a resource made of many metered premises on the distribution system that responds to ERCOT dispatch as one. <a href="https://www.ercot.com/files/docs/2026/05/22/10.1-Aggregate-Distributed-Energy-Resource-ADER-Pilot-Project-Phase-3.3.pdf">ERCOT board item 10.1, Phase 3.3</a> (May 22, 2026): "Increases to the limits of participation were enacted in Phase 3.2 on February 27, 2026"; ADERs registered "must be no greater than 500 MW system wide" and are limited to "no more than 100 MW of Non-Spinning Reserve (Non-Spin) system-wide and no more than 100 MW of ERCOT Contingency Reserve Service (ECRS) system-wide". <a href="https://www.ercot.com/files/docs/2026/03/26/14.-ADER-Pilot-Program-Update_04012026.pdf">ADER Pilot Program Update</a> (April 1, 2026): energy limit 500 MW, ancillary services limit (Non-Spin and ECRS) 100 MW. <a href="https://www.ercot.com/files/docs/2026/09/24/ADER_Phase-4_WMWG_09252026.pdf">ADER Phase 4, WMWG</a> (September 25, 2026): "ECRS fully subscribed", "Non-Spin ~68% utilized", "293 MW of the 500 MW energy capacity limit". <a href="https://www.ercot.com/files/docs/2026/10/06/06.-ADER_Phase-4_WMS_10072026.pdf">ADER Phase 4, WMS</a> (October 7, 2026): Phase 4 adds the Aggregate Distributed Energy Storage Resource (ADESR), dispatched with nodal shift factors and settled zonally, "Ineligible" for ancillary services, timing "December 2026 (proposed)", with WMS endorsement November 4, TAC November 18 and ERCOT board approval December 7.</li>
       <li><a href="https://www.law.cornell.edu/uscode/text/26/48E">26 U.S.C. 48E, clean electricity investment credit</a>, as amended by P.L. 119-21 (July 4, 2025) (retrieved 2026-11-03). 48E(a)(2)(B): 6% base, 30% for storage under 1 MW or meeting wage and apprenticeship rules. 48E(e): phase-down by construction start year, with the applicable year set to 2032 in <a href="https://www.law.cornell.edu/uscode/text/26/45Y">26 U.S.C. 45Y(d)(3)</a>. 48E(c)(3): no credit for storage starting construction after 2025 with material assistance from a prohibited foreign entity. 48E(i): no credit for leased property described in 25D(d)(1) or (4) (solar water heating, small wind).</li>
@@ -182,7 +179,9 @@
       <li><a href="https://www.ercot.com/gridinfo/load/load_hist">ERCOT hourly load data archives</a> (2025 and 2026 native load by weather zone, retrieved 2026-11-04), used with our LZ_NORTH prices to weight the wholesale price by load. <a href="https://www.eia.gov/electricity/sales_revenue_price/pdf/table_5A.pdf">EIA Table 5A</a> (2024): Texas residential average 1,096 kWh a month.</li>
       <li><a href="/data/zone-value.json">megawatt.fun zone value file</a>, built from <a href="https://www.ercot.com/mktinfo/prices">ERCOT market prices</a>. Energy arbitrage per battery per zone, <span id="zone-period">12 months</span>.</li>
     </ul>
-  </section>
+      </details>
+    </section>
+  </div>
   <nav class="gift-set" aria-label="Home battery company tools"><span>The market map, and four tools on the roadmap (previews)</span><a href="/markets">Where to grow</a><a href="/utilities">Pitch a utility</a><a href="/supplychain">Supply risks</a><a href="/financing" aria-current="page">Finance a fleet</a><a href="/launch">Launch a state</a></nav>
   <p class="mw-note">Independent energy experiments. Not affiliated with Base Power.</p>
 </main>
