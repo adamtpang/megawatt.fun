@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
 
-  var BASE_SOURCE = { title: 'Base Power, Utilities page', url: 'https://www.basepowercompany.com/utilities', retrieved: '2026-10-29' };
+  var BASE_SOURCE = { title: 'Base Power, Utilities page', url: 'https://www.basepowercompany.com/utilities', retrieved: '2026-12-16' };
 
   // Base's own published hardware spec (claimed, not measured here).
   var SPEC = { kw: 20, kwh: 39.2 };
@@ -26,14 +26,14 @@
      partner: true means a publicly announced Base program with that utility (dated, sourced). A partner is never ranked
      as a cold "call first" prospect, and its pitch is framed as expanding the existing program.
      ComEd is listed for a retail license, not a utility contract, so it is not a partner. El Paso Electric also has an
-     EIA row in New Mexico (5701-NM); its pilot is in the Texas service region, so only 5701-TX is marked. Checked 2026-11-04. */
+     EIA row in New Mexico (5701-NM); its pilot is in the Texas service region, so only 5701-TX is marked. Checked 2026-12-16. */
   var KNOWN = {
     '5078-TX': {
       alias: 'CoServ Electric',
       aliasSource: { title: 'Texas PUC filing, Project 53385: "Denton County Electric Cooperative, Inc. d/b/a CoServ Electric"', url: 'https://interchange.puc.texas.gov/Documents/53385_1837_1373864.PDF', retrieved: '2026-10-30' },
-      partner: true, program: 'residential battery program',
-      note: "Base's Utilities page names CoServ as a partner and quotes Gary Franzen, CoServ's Chief Energy Resources Officer.",
-      source: BASE_SOURCE
+      partner: true, since: '2026-03', program: '450 MW residential battery program',
+      note: 'CoServ and Base launched a residential battery program in March 2026 and expanded it to 450 MW on 10 November 2026, with 75 MW already installed at about 10 MW a month.',
+      source: { title: 'CoServ news release, 10 November 2026: CoServ and Base Power Expand Residential Battery Program to 450 MW', url: 'https://www.coserv.com/coserv-and-base-power-expand-residential-battery-program-to-450-mw/', retrieved: '2026-12-16' }
     },
     '1015-TX': {
       partner: true, program: 'home battery storage program',
@@ -66,9 +66,22 @@
       note: "Central Georgia EMC and Base announced a 50 MW residential battery program on 13 October 2026, Base's first utility partnership outside Texas. First installations are scheduled for 2027.",
       source: { title: 'Business Wire, 13 October 2026: Central Georgia EMC and Base Power Launch Residential Battery Program', url: 'https://www.financialcontent.com/article/bizwire-2026-10-13-central-georgia-emc-and-base-power-launch-residential-battery-program-to-bring-affordable-whole-home-backup-to-georgia', retrieved: '2026-11-04' }
     },
+    '4624-TN': {
+      partner: true, since: '2026-11', program: '30 MW residential battery program',
+      note: "Cumberland EMC and Base announced a 30 MW residential battery program on 19 November 2026, Base's first partnership in Tennessee and in TVA territory. The co-op decides when the fleet charges and discharges.",
+      source: { title: 'Business Wire, 19 November 2026: Cumberland EMC and Base Power Launch Residential Battery Program', url: 'https://www.businesswire.com/news/home/20261119663154/en/Cumberland-EMC-and-Base-Power-Launch-Residential-Battery-Program-to-Bring-Affordable-Whole-Home-Backup-to-Tennessee', retrieved: '2026-12-16' }
+    },
     '4110-IL': {
       note: "Base Retail holds an Illinois supplier license for residential customers in ComEd territory (license 26-0121). That is a retail offer, not a utility contract.",
       source: { title: 'Base Retail Illinois supply agreement', url: 'https://www.basepowercompany.com/_bpc/files/ENC6_mP2RRd-de1nBi7v6w-esa-uds-v09302026-docx.pdf', retrieved: '2026-10-27' }
+    }
+  };
+
+  /* A battery program the utility already runs without Base, which changes the conversation. Only where its own page says so. */
+  var OWN_PROGRAMS = {
+    '16604-TX': {
+      note: 'CPS Energy already pays homes that own a battery a $10 bill credit for each grid event, through its My Battery Rewards program. So the question is what a fleet it can dispatch itself would add.',
+      source: { title: 'CPS Energy, My Battery Rewards program page', url: 'https://www.cpsenergy.com/content/corporate/en/about-us/programs-services/battery-storage-program.html', retrieved: '2026-12-16' }
     }
   };
 
@@ -397,8 +410,8 @@
       ' at ' + trimDigits(prog.kw, 2) + ' kW each: ' + fmtPower(prog.nameplateMw) + ' nameplate, rounded up.';
   }
 
-  function headline(u, signal) {
-    var name = shortName(u);
+  function headline(u, signal, spoken) {
+    var name = spoken || shortName(u);
     if (!signal) return name + ': the public outage and risk data is thin, so the case starts with questions.';
     var p = pctPhrase(signal.pct);
     switch (signal.id) {
@@ -409,6 +422,63 @@
       case 'demand_response': return name + ' already enrolls ' + fmtNum(signal.value, 1) + ' homes per 1,000 in demand response, ' + p + '.';
     }
     return name;
+  }
+
+  // The name people say out loud: the common short name, else the filed name without its legal ending.
+  function spokenName(u) {
+    var s = own(SHORT_NAMES, u.id);
+    if (s) return s[0];
+    return shortName(u).replace(/,?\s+(Inc|LLC)\.?(\s*\([A-Z]{2}\))?$/, '').replace(/\s+Co$/, '');
+  }
+
+  /* The top of the sheet in plain words: what to offer (title), why this utility would want it (why), why its homes
+     would (homes, only when the public number is above the US middle), and three questions to open with (ask).
+     Same decision as pickOffer; this only says it without the trade terms. */
+  function plainCase(u, pick, sig) {
+    var n = spokenName(u);
+    var out = { name: n, title: '', why: '', homes: '', ask: [] };
+    var approve = 'Who has to approve a program, and how long does that take?';
+    var hours = 'Which hours and months would you call on the batteries?';
+    // Marking large customers changes the offer for every kind of utility, so it is read first.
+    if (pick.offer.id === 'speed') {
+      out.title = 'Offer ' + n + ' a faster way to connect its large customers.';
+      out.why = 'You marked that large customers are waiting for power. Batteries in homes can free up room at the busiest hours while new lines are built.' +
+        (pick.wires ? ' ' + n + ' delivers power but does not buy it, so talk about its wires, not a supply deal.' : '') +
+        (pick.vpp ? ' Illinois law requires ' + n + ' to file a program that pays homes with batteries by ' + pick.vpp.fileBy + ', and that is how they could be paid.' : '');
+      out.ask = ['Which large customers are waiting, and what is holding them up?', 'Where on the network would batteries free up room?',
+        pick.wires ? 'Can you pay batteries for relief there, or does your regulator decide?' : pick.vpp ? 'Is a draft of the program open for comment yet?' : approve];
+    } else if (pick.wires) {
+      out.title = 'Talk to ' + n + ' about its wires, not about buying power.';
+      out.why = 'It delivers power but does not buy it, so it has no use for a supply deal. What it can use is batteries that take strain off crowded parts of its network.';
+      out.ask = ['What do you need before home batteries can connect, and how long does it take?', 'Which parts of your network are closest to their limit?', 'Can you pay batteries for relief there, or does your regulator decide?'];
+    } else if (pick.vpp) {
+      out.title = 'Get ready to join the home battery program ' + n + ' must file by law.';
+      out.why = 'Illinois law requires it to file a program that pays homes with batteries by ' + pick.vpp.fileBy + '. A battery company can enroll homes in it.';
+      out.ask = ['Is a draft of the program open for comment yet?', 'What will a company that enrolls homes have to prove?', 'Will homes be paid up front, or for each event?'];
+    } else if (pick.offer.id === 'distribution') {
+      out.title = 'Offer ' + n + ' batteries where its outages are worst.';
+      out.why = 'Its customers lose power longer, or more often, than most in the US. Batteries on the weakest lines keep homes on and take strain off those lines.';
+      out.ask = ['Which lines cause the most outage minutes?', 'What upgrade could batteries on those lines put off?', approve];
+    } else if (pick.variant === 'peak' && capacityConcept(u).kind === 'ercot') {
+      out.title = 'Offer ' + n + ' a way to cut its summer peak.';
+      out.why = 'Part of what it pays for power lines is set by how much its customers use at four summer peaks. Batteries in homes can carry some of that load.';
+      out.ask = ['What does one less kilowatt at a summer peak save you?', hours, approve];
+    } else {
+      out.title = 'Offer ' + n + ' power it can count on at its busiest hours.';
+      out.why = pick.variant === 'accredited'
+        ? 'In its market, enough power for the busiest hours has to be lined up ahead of time. Batteries in homes can supply part of it.'
+        : 'Enough supply has to be lined up for its busiest hours. Batteries in homes can cover part of them.';
+      out.ask = ['What does one less kilowatt at your busiest hour save you?', hours, approve];
+    }
+    if (partnerOf(u.id)) {
+      out.title = 'Grow the battery program ' + n + ' already runs with Base.';
+      out.ask = ['How many homes are enrolled today, and what slows sign-ups?', 'What would you need to see to approve more?', hours];
+    }
+    if (sig && sig.pct >= 0.5) {
+      out.homes = { saidi: 'Homes there have a reason to want backup power.', saifi: 'Homes there have a reason to want backup power.', storm: 'Homes there have a reason to want backup power.',
+        heat: 'Hot spells push up demand, and that is when the batteries would work hardest.', demand_response: 'So its customers already know programs like this one.' }[sig.id] || '';
+    }
+    return out;
   }
 
   // Ranking score: residential customers x SAIDI minutes, a residential-only stand-in for customer minutes interrupted.
@@ -422,9 +492,9 @@
   var PARTNER_LABEL = 'Already a Base partner';
   // The label a partner row carries: the default, or the entry's own (El Paso Electric's source calls its program a pilot).
   function partnerLabel(id) { var k = partnerOf(id); return k ? k.label || PARTNER_LABEL : null; }
-  /* Base's Utilities page (checked 2026-11-04, no date on the page) says "3 metro areas, 6 utility partners" and
-     "Across 3 metros and 6 utilities in the last 12 months". This page lists 7, each with its own dated source. */
-  var PARTNER_COUNT_NOTE = 'Utility programs with Base listed here, each with a public source: CoServ and Austin Energy (named on Base\'s Utilities page, checked 4 November 2026), Bandera Electric Cooperative (March 2025), Farmers Electric Cooperative (December 2025), El Paso Electric (a pilot, February 2026), Guadalupe Valley Electric Cooperative (April 2026) and Central Georgia EMC (October 2026). Base\'s own Utilities page reports "3 metro areas, 6 utility partners" over the last 12 months.';
+  /* Base's Utilities page (checked 2026-12-16, no date on the page) says "3 metro areas, 6 utility partners" and
+     "Across 3 metros and 6 utilities in the last 12 months". This page lists 8, each with its own dated source. */
+  var PARTNER_COUNT_NOTE = 'Utility programs with Base listed here, each with a public source: CoServ (March 2026, expanded November 2026), Austin Energy (named on Base\'s Utilities page, checked 16 December 2026), Bandera Electric Cooperative (March 2025), Farmers Electric Cooperative (December 2025), El Paso Electric (a pilot, February 2026), Guadalupe Valley Electric Cooperative (April 2026), Central Georgia EMC (October 2026) and Cumberland EMC in Tennessee (November 2026). Base\'s own Utilities page reports "3 metro areas, 6 utility partners" over the last 12 months.';
   function partnerFrame(u) {
     var k = u && partnerOf(u.id);
     if (!k) return null;
@@ -632,7 +702,7 @@
   var SHORT_NAMES = {
     '5078-TX': ['CoServ'], '44372-TX': ['Oncor'], '8901-TX': ['CenterPoint', 'CenterPoint Houston'], '3278-TX': ['AEP Texas'], '20404-TX': ['AEP Texas'],
     '40051-TX': ['TNMP'], '16604-TX': ['CPS Energy', 'CPS'], '7752-TX': ['GVEC'], '1175-TX': ['Bandera Electric Cooperative', 'BEC'],
-    '3248-GA': ['Central Georgia EMC'], '4110-IL': ['ComEd'], '14328-CA': ['PG&E'], '17609-CA': ['SCE'], '16609-CA': ['SDG&E', 'SDGE'],
+    '3248-GA': ['Central Georgia EMC'], '4624-TN': ['Cumberland EMC'], '14626-TX': ['Pedernales Electric Cooperative', 'PEC'], '4110-IL': ['ComEd'], '14328-CA': ['PG&E'], '17609-CA': ['SCE'], '16609-CA': ['SDG&E', 'SDGE'],
     '11208-CA': ['LADWP'], '16534-CA': ['SMUD'], '6452-FL': ['FPL'], '18454-FL': ['TECO'], '4226-NY': ['Con Edison', 'ConEd'], '11171-NY': ['LIPA'],
     '15477-NJ': ['PSE&G', 'PSEG'], '9726-NJ': ['JCP&L', 'JCPL'], '1167-MD': ['BGE'], '15270-DC': ['Pepco'], '15270-MD': ['Pepco'],
     '14940-PA': ['PECO'], '14715-PA': ['PPL', 'PPL Electric'], '803-AZ': ['APS'], '16572-AZ': ['SRP'], '24211-AZ': ['TEP'],
@@ -719,6 +789,24 @@
       if (!best || d < best.d) best = { d: d, u: us[0] };
     });
     return best && best.d <= limit ? best.u : null;
+  }
+
+  /* Part of a name, for the page's search box: every utility whose name holds the typed words in order, as whole
+     words, with or without a state at the end ("Pedernales", "san antonio"), biggest first. With typos true, names whose opening words are a typo away instead. */
+  function searchNames(utilities, text, typos) {
+    var raw = String(text == null ? '' : text).normalize('NFKC').trim(), m = /^(.*\S)[,\s]+([A-Za-z]{2})$/.exec(raw);
+    if (m && utilities.some(function (u) { return u.state === m[2].toUpperCase(); })) {
+      var inState = searchNames(utilities.filter(function (u) { return u.state === m[2].toUpperCase(); }), m[1], typos);
+      if (inState.length) return inState;
+    }
+    var q = norm(raw);
+    if (q.length < 3 || q.length > MAX_NAME) return [];
+    var bySize = function (a, b) { return (b.values.homes || 0) - (a.values.homes || 0); };
+    var rows = utilities.filter(function (u) { return !isAdjustment(u); });
+    if (!typos) return rows.filter(function (u) { return (' ' + norm(u.name) + ' ').indexOf(' ' + q + ' ') >= 0; }).sort(bySize);
+    if (q.length < 5) return [];
+    var words = q.split(' ').length;
+    return rows.filter(function (u) { return lev(q, norm(u.name).split(' ').slice(0, words).join(' '), 2) <= 2; }).sort(bySize);
   }
 
   /* One loader for both parts. parsed is yourdata.js parseText output.
@@ -922,9 +1010,10 @@
     partnerOf: partnerOf, partnerFrame: partnerFrame, partnerLabel: partnerLabel, PARTNER_LABEL: PARTNER_LABEL, PARTNER_COUNT_NOTE: PARTNER_COUNT_NOTE,
     CAPACITY_MARKETS: CAPACITY_MARKETS, capacityConcept: capacityConcept, capacityExample: capacityExample,
     IL_VPP: IL_VPP, IL_VPP_SOURCES: IL_VPP_SOURCES, ilVpp: ilVpp, ACCREDITATION_EXAMPLE: ACCREDITATION_EXAMPLE, accreditedExample: accreditedExample, stateMarket: stateMarket, marketNote: marketNote, MARKET_MAJORITY: MARKET_MAJORITY, isAdjustment: isAdjustment,
+    OWN_PROGRAMS: OWN_PROGRAMS, spokenName: spokenName, plainCase: plainCase,
     callScore: callScore, rankState: rankState, landedCost: landedCost, questions: questions, fmtNum: fmtNum,
     TERMS: TERMS, TERMS_BY_KEY: TERMS_BY_KEY, TARGET_COLUMNS: TARGET_COLUMNS, TEMPLATE_COLUMNS: TEMPLATE_COLUMNS, publicTerms: publicTerms,
-    loadYourData: loadYourData, orderWithTargets: orderWithTargets, templateRows: templateRows, tollValue: tollValue, utilityIndex: utilityIndex, matchUtility: matchUtility,
+    loadYourData: loadYourData, orderWithTargets: orderWithTargets, templateRows: templateRows, tollValue: tollValue, utilityIndex: utilityIndex, searchNames: searchNames, matchUtility: matchUtility,
     MAX_NAME: MAX_NAME, MAX_TARGETS: MAX_TARGETS, SHORT_NAMES: SHORT_NAMES, clip: clip, fmtPower: fmtPower, fmtEnergy: fmtEnergy, roundedUpNote: roundedUpNote
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

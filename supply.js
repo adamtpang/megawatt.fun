@@ -52,20 +52,25 @@
   function part(p) {
     const alts = (p.alternatives || []).map(a => '<li><strong>' + esc(a.name) + '</strong>: ' + esc(a.note) +
       (a.url ? ' <a href="' + esc(a.url) + '" target="_blank" rel="noopener">Source</a>' : '') + '</li>').join('');
-    return '<article class="card sp-card sp-part" id="part-' + esc(p.id) + '">' +
-      '<div class="sp-part-head"><h2>' + esc(p.name) + '</h2><span class="badge badge-yellow">Our read: ' + esc(p.our_read.label) + '</span></div>' +
+    return '<details class="card sp-card sp-part" id="part-' + esc(p.id) + '">' +
+      '<summary><h2>' + esc(p.name) + '</h2> <span class="badge badge-yellow">Our read: ' + esc(p.our_read.label) + '</span></summary>' +
       '<p class="sp-what">' + esc(p.what_it_does) + '</p>' +
       '<p class="sp-risk">' + esc(p.risk_note) + '</p>' +
       '<div class="sp-grid">' + row('Lead time', p.lead_time) + row('Price trend', p.price_trend) + row('Where it comes from', p.concentration) + '</div>' +
       extras(p) +
       (p.policy && p.policy.length ? '<h3>US rules in 2026</h3><ul class="sp-list">' + p.policy.map(policy).join('') + '</ul>' : '') +
       (alts ? '<h3>Other suppliers or ways around it</h3><ul class="sp-list">' + alts + '</ul>' : '') +
-      '</article>';
+      '</details>';
   }
 
   const empty = msg => '<li class="sp-none">' + esc(msg) + '</li>';
   const list = (a, fn, msg) => Array.isArray(a) && a.length ? a.map(fn).join('') : empty(msg);
 
+  // A link to a part (from the watch list or from outside) opens it: the parts start folded.
+  function openPart(hash) {
+    const p = /^#part-[\w-]+$/.test(hash || '') && $(hash.slice(1));
+    if (p) { p.open = true; p.scrollIntoView(); }
+  }
   async function init() {
     const st = $('status');
     st.className = 'sp-status';
@@ -85,6 +90,7 @@
       $('gaps').innerHTML = list(d.gaps, g => '<li>' + esc(g) + '</li>', 'No known gaps listed.');
       for (const id of ['order-wrap', 'base-wrap', 'gaps-wrap']) $(id).hidden = false;
       st.hidden = true;
+      openPart(location.hash);
     } catch (e) {
       st.className = 'notice notice-red sp-status';
       st.innerHTML = 'Could not load supply data (' + esc(e.message) + '). Check your connection, then ' +
@@ -92,6 +98,8 @@
       $('retry').addEventListener('click', init);
     }
   }
+
+  $('order').addEventListener('click', e => { const a = e.target.closest('a[href^="#part-"]'); if (a) openPart(a.getAttribute('href')); });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

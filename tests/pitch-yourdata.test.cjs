@@ -229,15 +229,16 @@ test('illustrative accredited MW: derated for the home reserve, NYISO 2-hour fac
   assert.equal(P.accreditedExample(null, P.publicTerms()), null);
 });
 
-test('partner count note lists the 7 sourced programs with dates and Base\'s "6 utility partners", neutrally', () => {
+test('partner count note lists the 8 sourced programs with dates and Base\'s "6 utility partners", neutrally', () => {
   assert.match(P.PARTNER_COUNT_NOTE, /3 metro areas, 6 utility partners" over the last 12 months/);
   assert.match(P.PARTNER_COUNT_NOTE, /Central Georgia EMC \(October 2026\)/);
+  assert.match(P.PARTNER_COUNT_NOTE, /Cumberland EMC in Tennessee \(November 2026\)/);
   assert.match(P.PARTNER_COUNT_NOTE, /El Paso Electric \(a pilot, February 2026\)/);
   // No speculation about which partner Base's count leaves out (pass 3, item 17).
   assert.doesNotMatch(P.PARTNER_COUNT_NOTE, /left out|leaves out|not confirmed|without either being wrong/);
   assert.equal(P.partnerLabel('5701-TX'), 'Runs a pilot with Base');
   assert.equal(P.partnerLabel('5078-TX'), 'Already a Base partner');
-  assert.equal(Object.keys(P.KNOWN).filter((id) => P.partnerOf(id)).length, 7);
+  assert.equal(Object.keys(P.KNOWN).filter((id) => P.partnerOf(id)).length, 8);
 });
 
 test('wires-only fallback list holds when the EIA retail share is missing', () => {

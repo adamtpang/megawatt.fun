@@ -179,3 +179,32 @@
    On a phone the panel keeps one height, so its heading does not climb as the list fills in. */
 .mm:not([data-ready]) #ov-body > :not(.eyebrow):not(h1):not(#ov-lede):not(#ov-error), .mm:not([data-ready]) .mm-legend { visibility: hidden; animation: mw-show 0s 4s forwards; }
 @media (max-width: 700px) { .mm-panel { height: calc(50% - 20px); } .mm-panel:has(#ov-body[hidden]) { height: auto; } }
+
+#detail .mm-actions { margin: 12px 0 16px; }
+
+/* Phone: a normal scrolling page. The answer, then the map at full width, then the states and everything else.
+   The overview panel stops being a box, so its parts and the map can share one column in reading order. */
+@media (max-width: 700px) {
+  .market-page { height: auto; min-height: 100dvh; overflow: visible; display: block; }
+  .mm { display: flex; flex-flow: row wrap; gap: 12px; padding: 20px 16px 32px; }
+  #overview, #ov-body { display: contents; }
+  .mm > *, #ov-body > * { order: 7; flex: 0 0 100%; box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0; }
+  #ov-toggle, #btn-full, .mm-colorby { display: none; }
+  #ov-body > .eyebrow, #ov-body > h1, #ov-body > .mm-lede, #ov-body > #ov-error { order: 1; }
+  #ov-body > #ov-error:empty { display: none; }
+  .mm-tools, .mm-layers, .mm-search, .mm-legend, .mm-map { position: static; inset: auto; box-shadow: none; }
+  .mm-tools { order: 2; flex: 0 0 auto; gap: 8px; align-items: center; }
+  .mm-layers { order: 2; flex: 1 1 0; justify-content: space-between; }
+  .mm-layers button { flex: 1 1 0; width: auto; min-height: 44px; }
+  .mm-search { order: 3; }
+  .mm-search input { width: 100%; min-height: 44px; box-shadow: none; }
+  .mm-map { order: 4; height: 58vw; }
+  .mm-map svg { touch-action: pan-y; }
+  .mm-map svg.zoomed { touch-action: none; }
+  .mm-legend { order: 5; padding: 10px 12px; }
+  .mm-bins { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  .mm-bins li, .mm-legend-note { font-size: 12px; }
+  #ov-body > #ov-stats { order: 6; }
+  #ov-body > .mm-card { order: 6; scroll-margin-top: 72px; border: 1px solid var(--grey-20); border-radius: 12px; background: #fff; padding: 16px; }
+  .mm .mm-sec { padding-top: 12px; }
+}

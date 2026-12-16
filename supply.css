@@ -11,7 +11,10 @@
 .sp-status.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sp-order { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 10px; }
 .sp-order a { font-weight: 600; }
-.sp-part-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.sp-part > summary { min-height: 48px; padding: 12px 0; cursor: pointer; }
+.sp-part > summary h2 { display: inline; }
+.card.sp-part { padding-top: 4px; padding-bottom: 4px; scroll-margin-top: 72px; }
+.card.sp-part[open] { padding-bottom: 16px; }
 .sp-what { color: var(--grey-80); margin: 8px 0 0; }
 .sp-risk { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--radius-control); background: var(--grey-5); font-weight: 500; }
 .sp-grid { display: grid; gap: 10px; margin-top: 12px; }

@@ -5,17 +5,24 @@
 .pt *, .pt *::before, .pt *::after { box-sizing: border-box; }
 .pt-intro { padding-top: 16px; }
 .pt-lede { margin: 0 0 12px; }
-.pt-disclaim { margin: 0 0 20px; max-width: 65ch; }
-
-.pt-controls { display: grid; gap: 14px; padding: 16px; }
+.pt-controls { display: grid; gap: 12px; }
 .pt-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pt-field label { font-weight: 600; font-size: 14px; }
 .pt-field input[type=text], .pt-field input[type=number] { width: 100%; }
-.pt-check { flex-direction: row; align-items: center; gap: 10px; }
+.pt-check { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 4px; font-size: 14px; cursor: pointer; }
 .pt-check input { width: 20px; height: 20px; accent-color: var(--green-90); flex: none; }
-.pt-check label { font-weight: 500; }
 .pt-help { margin: 0; font-size: 13px; color: var(--grey-80); }
-.pt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.pt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt-actions .btn { min-height: 44px; }
+.pt-panel .btn[hidden], .pt-table tr.pt-extra { display: none; }
+/* Folded sections: the answer stays short, the working is one tap away. */
+.pt-fold { border-top: 1px solid var(--grey-20); min-width: 0; }
+.pt-fold > summary, .pt-rules > summary { min-height: 48px; padding: 12px 0; cursor: pointer; font-weight: 600; color: var(--grey-100); }
+.pt-fold[open] { padding-bottom: 12px; }
+.pt-size { border-top: 0; }
+.pt-size > summary { font-size: 14px; }
+.card.pt-rules { padding-top: 4px; padding-bottom: 4px; }
+.card.pt-rules[open] { padding-bottom: 16px; }
 .pt-status { margin: 0; font-size: 13px; color: var(--grey-80); }
 .pt-status.notice { font-size: var(--text-body-md); color: var(--red-80); }
 .pt-retry { margin-left: 4px; vertical-align: middle; }
@@ -28,13 +35,14 @@
 .pt-sheet { scroll-margin-top: 80px; }
 .pt-sheet-meta { margin: 0 0 8px; font-size: 12px; color: var(--grey-80); letter-spacing: 0; }
 .pt-headline { margin: 0 0 8px; }
-.pt-sub { margin: 0 0 8px; color: var(--grey-80); font-size: 15px; }
-.pt-known { margin: 8px 0 0; }
+.pt-why { margin: 0 0 10px; max-width: 65ch; line-height: 1.55; }
+.pt-known { margin: 12px 0 0; }
 .pt-wires { margin: 10px 0 0; border-left: 4px solid var(--yellow-60); }
 .pt-wires p { margin: 0 0 6px; line-height: 1.5; }
 .pt-wires p:last-child { margin-bottom: 0; }
-.pt-block { border-top: 1px solid var(--grey-20); margin-top: 18px; padding-top: 14px; }
-.pt-block h3 { margin: 0 0 8px; }
+.pt-sheet h3.pt-ask-h { margin: 20px 0 8px; }
+.pt-ask { margin-bottom: 14px; }
+.pt-print-meta { margin: 0 0 14px; }
 .pt-block h4 { font-size: 15px; margin: 0 0 6px; font-weight: 600; }
 .pt-block p { line-height: 1.55; margin: 0 0 8px; }
 .pt-note { font-size: 13px; color: var(--grey-80); }
@@ -42,8 +50,8 @@
 .pt-ref a { color: var(--green-90); text-decoration: none; }
 .pt-sheet a { color: var(--green-90); overflow-wrap: anywhere; }
 
-.pt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 8px; }
-.pt-stats > div { background: var(--grey-5); border-radius: var(--radius-control); padding: 10px 12px; display: flex; flex-direction: column-reverse; }
+.pt-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 8px; }
+.pt-stats > div { background: var(--grey-5); border-radius: var(--radius-control); padding: 10px 12px; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
 .pt-stats dt { font-size: 12px; color: var(--grey-80); }
 .pt-stats dd { margin: 0; font: 600 22px/1.2 var(--body); font-variant-numeric: tabular-nums; }
 
@@ -58,8 +66,8 @@
 .pt-rca-grid h4 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pt-rca-grid ul { margin: 0; padding-left: 18px; font-size: 14px; }
 .pt-rca-grid li { margin-bottom: 4px; }
-.pt-sources ol { padding-left: 20px; margin: 0; font-size: 13px; }
-.pt-sources li { margin-bottom: 4px; }
+.pt-fold-sources ol { padding-left: 20px; margin: 0; font-size: 13px; }
+.pt-fold-sources li { margin-bottom: 4px; }
 
 /* Tables: .ds-table look, plus row headers that read as text, not as column labels. */
 .pt-table-wrap { width: 100%; }
@@ -76,23 +84,35 @@
   .ds-table.pt-table th, .ds-table.pt-table td, .ds-table.pt-table tbody th { border: 0; padding: 2px 0; }
   .ds-table.pt-table tbody th { font-weight: 600; }
   .pt-table td { display: flex; justify-content: space-between; gap: 12px; text-align: right; }
-  .pt-utilcell { align-items: flex-end; }
   .pt-table td::before { content: attr(data-label); color: var(--grey-80); font-size: 12px; flex: none; max-width: 50%; text-align: left; }
   .pt-table td:empty { display: none; }
+  /* The call list: rank and name on one line, its two numbers under it. */
+  #ranking tr { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
+  #ranking tr.pt-extra { display: none; }
+  #ranking td { display: block; width: auto; text-align: left; padding: 0; font-size: 14px; color: var(--grey-80); }
+  #ranking td::before { content: none; }
+  #ranking td:first-child { min-width: 1.25rem; font-size: var(--text-body-md); color: var(--grey-100); }
+  #ranking td[data-label="Homes"], #ranking td[data-label="Outage minutes a year"], #ranking td[data-label="Your status"] { grid-column: 2; }
+  #ranking td[data-label="Homes"]::after { content: " homes"; }
+  #ranking td[data-label="Outage minutes a year"]::after { content: " outage minutes a year"; }
+  #ranking td[data-label="Homes x minutes (millions)"] { display: none; }
+  #ranking tr.is-current { margin: 0 -8px; padding: 8px; width: auto; border-radius: var(--radius-control); }
+  #ranking .pt-link { min-height: 44px; font-size: var(--text-body-md); }
+  .pt-statuscell { text-align: left; }
 }
 
 .pt-panel h2 { margin: 0 0 6px; }
 .pt-panel h3 { margin: 16px 0 4px; }
 .pt-panel p, .pt-panel li { line-height: 1.55; font-size: 15px; }
 .pt-rules ol { padding-left: 20px; }
-.pt-link { background: none; border: 0; padding: 0; min-height: 32px; font: inherit; color: var(--green-90); text-decoration: underline; cursor: pointer; text-align: left; }
+.pt-link { background: none; border: 0; padding: 0; min-height: 44px; font: inherit; color: var(--green-90); text-decoration: underline; cursor: pointer; text-align: left; }
 .pt-link:hover { color: var(--grey-100); }
 
 @media (min-width: 700px) {
   .pt { padding: 24px 32px 0; }
-  .pt-controls { grid-template-columns: 2fr 1fr; align-items: end; padding: 24px; }
-  .pt-field-wide { grid-column: 1 / -1; }
-  .pt-check, .pt-actions, .pt-status { grid-column: 1 / -1; }
+  .pt-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .pt-size, .pt-status { grid-column: 1 / -1; }
+  .pt-size .pt-field { max-width: 320px; }
   .card.pt-sheet, .card.pt-panel { padding: 24px; }
   .pt-stats { grid-template-columns: repeat(4, 1fr); }
   .pt-deals { grid-template-columns: 1fr 1fr; }
@@ -119,25 +139,28 @@
   @page {
     size: letter;
     margin: 16mm 14mm 18mm;
-    @bottom-left { content: "megawatt.fun/pitch. Outside view from public data. Not affiliated with Base Power."; font: 8pt sans-serif; color: #000; }
+    @bottom-left { content: "megawatt.fun/utilities. Outside view from public data. Not affiliated with Base Power."; font: 8pt sans-serif; color: #000; }
     @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt sans-serif; color: #000; }
   }
   html, body, .pitch-page { background: #fff !important; color: #000; }
   body { font-size: 10.5pt; line-height: 1.45; }
-  .site-top, .site-bottom, .pt-intro, .pt-controls, .pt-panel, .gift-set, #yourdata { display: none !important; }
+  .mw-header, .mw-footer, .mw-note, .pt-intro, .pt-controls, .pt-panel, .gift-set, #yourdata { display: none !important; }
+  /* The one-page case: closed sections stay off the paper. */
+  .pt-sheet details:not([open]), .pt-uncited, .pt-noprint { display: none; }
+  .pt-fold { border: 0; }
+  .pt-fold > summary { list-style: none; min-height: 0; padding: 0; margin: 10pt 0 4pt; font-size: 12pt; border-bottom: 1pt solid #000; break-after: avoid; }
+  .pt-fold > summary::-webkit-details-marker { display: none; }
   .pt { max-width: none; padding: 0; }
   .card.pt-sheet { border: 0; border-radius: 0; padding: 0; margin: 0; background: #fff; }
-  .pt-sheet, .pt-sheet p, .pt-sheet li, .pt-sheet dt, .pt-sheet dd, .pt-sheet h2, .pt-sheet h3, .pt-sheet h4, .pt-note, .pt-sub, .pt-sheet-meta { color: #000 !important; }
+  .pt-sheet, .pt-sheet p, .pt-sheet li, .pt-sheet dt, .pt-sheet dd, .pt-sheet h2, .pt-sheet h3, .pt-sheet h4, .pt-note, .pt-why, .pt-sheet-meta { color: #000 !important; }
   .pt-sheet-meta { font-size: 8pt; margin-bottom: 6pt; }
-  .pt-note, .pt-sources ol { font-size: 8.5pt; }
+  .pt-note, .pt-fold-sources ol { font-size: 8.5pt; }
   .pt-sheet .pt-headline { font-size: 18pt; line-height: 1.2; margin-bottom: 6pt; }
   .pt-sheet h3 { font-size: 13pt; margin: 0 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #000; break-after: avoid; page-break-after: avoid; }
   .pt-sheet h4 { font-size: 10.5pt; break-after: avoid; page-break-after: avoid; }
-  .pt-sub { font-size: 10.5pt; }
-  .pt-block { border-top: 0; margin-top: 14pt; padding-top: 0; break-inside: avoid; page-break-inside: avoid; }
   /* Long sections may still need to flow; their parts stay whole. */
-  .pt-sources, .pt-rca { break-inside: auto; page-break-inside: auto; }
-  .pt-sources li, .pt-rca-grid > div, .pt-deals > div, .pt-stats, .pt-questions li, blockquote, p { break-inside: avoid; page-break-inside: avoid; }
+  .pt-fold { break-inside: auto; page-break-inside: auto; }
+  .pt-fold-sources li, .pt-rca-grid > div, .pt-deals > div, .pt-stats, .pt-questions li, blockquote, p { break-inside: avoid; page-break-inside: avoid; }
   p { orphans: 3; widows: 3; }
 
   /* Tints do not print by default, so boxes and badges become outlines. */
@@ -166,6 +189,6 @@
   /* Links: footnote markers stay plain, sources print their full URL. */
   .pt-sheet a { color: #000; text-decoration: none; }
   .pt-ref a { color: #000; }
-  .pt-sources a { text-decoration: underline; }
-  .pt-sources a[href^="http"]::after { content: "\A" attr(href); white-space: pre-wrap; font-size: 8pt; overflow-wrap: anywhere; word-break: break-all; }
+  .pt-fold-sources a { text-decoration: underline; }
+  .pt-fold-sources a[href^="http"]::after { content: "\A" attr(href); white-space: pre-wrap; font-size: 8pt; overflow-wrap: anywhere; word-break: break-all; }
 }

@@ -113,7 +113,7 @@ test('no em dashes in pitch files', () => {
 test('Base partners: every partner is sourced, dated where announced, and its EIA id names the right utility', () => {
   const expect = {
     '5078-TX': /Denton County/, '1015-TX': /Austin Energy/, '1175-TX': /Bandera/, '6182-TX': /Farmers Electric/,
-    '7752-TX': /Guadalupe Valley/, '5701-TX': /El Paso Electric/, '3248-GA': /Central Georgia/
+    '7752-TX': /Guadalupe Valley/, '5701-TX': /El Paso Electric/, '3248-GA': /Central Georgia/, '4624-TN': /Cumberland Electric/
   };
   const partners = Object.keys(P.KNOWN).filter((id) => P.partnerOf(id));
   assert.deepEqual(partners.sort(), Object.keys(expect).sort());
@@ -125,6 +125,8 @@ test('Base partners: every partner is sourced, dated where announced, and its EI
     assert.ok(k.note && k.program, id);
     if (k.since) assert.match(k.since, /^20\d\d-\d\d$/, id);
   }
+  assert.equal(P.KNOWN['5078-TX'].since, '2026-03');
+  assert.equal(P.KNOWN['4624-TN'].since, '2026-11');
   assert.equal(P.KNOWN['1175-TX'].since, '2025-03');
   assert.equal(P.KNOWN['6182-TX'].since, '2025-12');
   assert.equal(P.KNOWN['7752-TX'].since, '2026-04');

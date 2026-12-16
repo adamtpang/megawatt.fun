@@ -1,6 +1,6 @@
 ## Pitch {#pitch}
 
-Page: `/pitch`. Swaps Base's public claims and this page's assumptions for your own offer terms, and marks the utilities on your own target list.
+Page: `/utilities`. Swaps Base's public claims and this page's assumptions for your own offer terms, and marks the utilities on your own target list.
 
 **File:** one CSV or JSON file holds either part, or both. In a CSV, a row with a `key` is an offer term and a row with a `utility` is a target; a row with both, or neither, is an error. Column names are matched in any case, with spaces trimmed (`Utility` and ` STATUS ` work); a column written twice (`key` and `Key`) is an error, reported once. A spreadsheet, zip or image renamed `.csv` is refused as a binary file; a CSV saved as cp1252 or Latin-1 (Excel's plain "CSV" on Windows) is refused with a message to save it as "CSV UTF-8"; UTF-16 with a byte order mark is read. Template columns such as `unit`, `label` and `public_basis` are ignored; any other column is ignored with a warning. Each file you load replaces the last one, so keep terms and targets in the same file to use both. Download the templates from the page: the offer terms template lists every key with its public value and already has the target columns, and the target list template starts with the public top 5 to call in the selected state.
 
