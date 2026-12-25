@@ -23,6 +23,15 @@
 <!--mw-header--><header class="mw-header"><a class="mw-name" href="/">megawatt<span>.fun</span></a><button class="mw-menu-btn" type="button" aria-expanded="false" aria-controls="mw-nav" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14.8h16V16H2zm0-5.4h16v1.2H2zM2 4h16v1.2H2z"/></svg></button><nav class="mw-nav" id="mw-nav" aria-label="Main navigation"><ul><li><a href="/markets">Markets</a></li><li><a href="/utilities">Utilities</a></li><li><a href="/supplychain">Supply chain</a></li><li><a href="/financing">Financing</a></li><li><a href="/">Onboarding</a></li><li><a href="/about">About</a></li></ul></nav></header><!--/mw-header-->
 
 <main class="mw-full mm" id="main">
+  <section class="mm-hero">
+    <p class="eyebrow">Market map</p>
+    <h1 id="ov-title">Where to roll out next</h1>
+    <p class="mm-lede" id="ov-lede" aria-live="polite">Loading the map data…</p>
+    <div id="ov-error" role="alert"></div>
+  </section>
+
+  <div class="mm-cols">
+  <div class="mm-stage card">
   <div class="mm-map" id="map" role="img" aria-label="US map shaded by the selected layer. Select a state for its numbers."></div>
 
   <div class="mm-tools" aria-label="Map controls">
@@ -31,14 +40,23 @@
     <button class="mm-round" id="btn-full" type="button" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <form class="mm-search" id="search" hidden role="search"><label class="sr-only" for="search-input">Find a state</label><input id="search-input" list="state-list" placeholder="Find a state" autocomplete="off"><datalist id="state-list"></datalist></form>
+  <aside class="mm-legend" aria-labelledby="lg-title">
+    <h2 id="lg-title" class="mm-legend-h">…</h2>
+    <ol class="mm-bins" id="legend"></ol>
+    <p class="mm-legend-note"><span class="mm-key solid"></span> Operating <span class="mm-key dashed"></span> Announced <span class="mm-key" style="border-top:3px dotted var(--blue-60)"></span> Equipment and installation</p>
+  </aside>
 
-  <section class="mm-panel" id="overview" aria-labelledby="ov-title">
-    <button class="mm-close" id="ov-toggle" type="button" aria-expanded="true" aria-controls="ov-body">Overview</button>
+  <div class="mm-layers" role="radiogroup" aria-label="Map layer">
+    <button type="button" role="radio" aria-checked="true" data-layer="score" title="Expansion score"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Score</span></button>
+    <button type="button" role="radio" aria-checked="false" data-layer="saidi_avg" title="Outage minutes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Outages</span></button>
+    <button type="button" role="radio" aria-checked="false" data-layer="cents_kwh" title="Power price"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Price</span></button>
+    <button type="button" role="radio" aria-checked="false" data-layer="bill_usd" title="Monthly bill"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Bill</span></button>
+  </div>
+  </div>
+
+  <section class="mm-panel card" id="overview" aria-label="Ranking and state details">
+    <button class="mm-close" id="ov-toggle" type="button" aria-expanded="true" aria-controls="ov-body" hidden>Overview</button>
     <div id="ov-body">
-      <p class="eyebrow">Market map</p>
-      <h1 id="ov-title">Where to roll out next</h1>
-      <p class="mm-lede" id="ov-lede" aria-live="polite">Loading the map data…</p>
-      <div id="ov-error" role="alert"></div>
       <div class="mm-stats" id="ov-stats" aria-live="polite"></div>
       <label class="mm-colorby">Color the map by <select id="color-by"></select></label>
       <div id="yourdata"></div>
@@ -72,18 +90,6 @@
       <nav class="gift-set" aria-label="Home battery company tools"><span>For a home-battery company</span><a href="/pjm">PJM, the next market</a><a href="/markets" aria-current="page">US market map</a><a href="/battery">The same battery in Texas</a></nav>
     </div>
   </section>
-
-  <aside class="mm-legend" aria-labelledby="lg-title">
-    <h2 id="lg-title" class="mm-legend-h">…</h2>
-    <ol class="mm-bins" id="legend"></ol>
-    <p class="mm-legend-note"><span class="mm-key solid"></span> Operating <span class="mm-key dashed"></span> Announced <span class="mm-key" style="border-top:3px dotted var(--blue-60)"></span> Equipment and installation</p>
-  </aside>
-
-  <div class="mm-layers" role="radiogroup" aria-label="Map layer">
-    <button type="button" role="radio" aria-checked="true" data-layer="score" title="Expansion score"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>Score</span></button>
-    <button type="button" role="radio" aria-checked="false" data-layer="saidi_avg" title="Outage minutes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Outages</span></button>
-    <button type="button" role="radio" aria-checked="false" data-layer="cents_kwh" title="Power price"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Price</span></button>
-    <button type="button" role="radio" aria-checked="false" data-layer="bill_usd" title="Monthly bill"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg><span>Bill</span></button>
   </div>
 </main>
 <!--mw-footer--><footer class="mw-footer"><nav aria-label="Site"><a href="/permits">Permit clock</a><a href="/five">All five tools</a><a href="/about">About</a><a href="/sources">Sources</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a></nav><p>megawatt.fun is an independent project by Adam Pang. It is not affiliated with or endorsed by Base Power or any company named on it. Figures are public data or labelled estimates.</p></footer><!--/mw-footer-->
