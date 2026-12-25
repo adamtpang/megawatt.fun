@@ -79,7 +79,17 @@ export function ZipExplorer({ city, zips, map, asOf, initial, first, unnamed }: 
   );
 
   return (
-    <div className="flex flex-1 flex-col bg-grey-100 text-white">
+    <div className="relative isolate flex flex-1 flex-col bg-grey-100 text-white">
+      {/* Front door only: a house photo under a charcoal tint. Photo by Christopher Holmok, Unsplash License, https://unsplash.com/photos/j9_ZlyyKhx4 */}
+      {!here && (
+        <>
+          <picture>
+            <source media="(min-width: 640px)" srcSet="/hero-austin-1600.webp" />
+            <img src="/hero-austin-800.webp" alt="" fetchPriority="high" decoding="async" className="absolute inset-x-0 top-0 -z-10 h-full max-h-[50rem] w-full object-cover" />
+          </picture>
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-full max-h-[50rem] bg-linear-to-b from-grey-100/65 via-grey-100/75 to-grey-100" />
+        </>
+      )}
     <div className="mx-auto grid w-full max-w-[72rem] flex-1 gap-x-12 gap-y-8 px-4 pb-10 pt-10 sm:px-8 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start lg:pb-16 lg:pt-16">
       <div className="min-w-0">
         {here ? (
@@ -137,7 +147,7 @@ export function ZipExplorer({ city, zips, map, asOf, initial, first, unnamed }: 
           </section>
         )}
         <p className="mt-6 max-w-[32rem] border-t border-grey-80 pt-4 text-caption text-grey-40">
-          Records as of {longDate(asOf)}, counted from the City of Austin's public permit records. Independent project by Adam Pang, not affiliated with or endorsed by Base Power or the City of Austin. <a className="underline underline-offset-2 hover:text-white" href="/how">How this works, and what it cannot tell you</a>.
+          Records as of {longDate(asOf)}, counted from the City of Austin's public permit records. Independent project by Adam Pang, not affiliated with or endorsed by Base Power or the City of Austin. <a className="underline underline-offset-2 hover:text-white" href="/how">How this works, and what it cannot tell you</a>.{!here && <> Photo: <a className="underline underline-offset-2 hover:text-white" href="https://unsplash.com/photos/j9_ZlyyKhx4" rel="noreferrer">Christopher Holmok, Unsplash</a>.</>}
         </p>
       </div>
 
