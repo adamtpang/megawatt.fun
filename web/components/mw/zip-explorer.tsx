@@ -78,21 +78,23 @@ export function ZipExplorer({ city, zips, map, asOf, initial, first, unnamed }: 
     </form>
   );
 
-  return (
-    <div className="relative isolate flex flex-1 flex-col bg-grey-100 text-white">
-      {/* Front door only: a house photo under a charcoal tint. Photo by Christopher Holmok, Unsplash License, https://unsplash.com/photos/j9_ZlyyKhx4 */}
-      {!here && (
-        <>
-          <picture>
-            <source media="(min-width: 640px)" srcSet="/hero-austin-1600.webp" />
-            <img src="/hero-austin-800.webp" alt="" fetchPriority="high" decoding="async" className="absolute inset-x-0 top-0 -z-10 h-full max-h-[50rem] w-full object-cover" />
-          </picture>
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-full max-h-[50rem] bg-linear-to-b from-grey-100/65 via-grey-100/75 to-grey-100" />
-        </>
-      )}
+  const note = (
+        <p className="mt-6 max-w-[32rem] border-t border-grey-80 pt-4 text-caption text-grey-40">
+          Records as of {longDate(asOf)}, counted from the City of Austin's public permit records. Independent project by Adam Pang, not affiliated with or endorsed by Base Power or the City of Austin. <a className="underline underline-offset-2 hover:text-white" href="/how">How this works, and what it cannot tell you</a>.{!here && <> Photo: <a className="underline underline-offset-2 hover:text-white" href="https://unsplash.com/photos/j9_ZlyyKhx4" rel="noreferrer">Christopher Holmok, Unsplash</a>.</>}
+        </p>
+  );
+  const mapBlock = (
+    <>
+        <AustinMap zips={zips} map={map} selected={zip} onPick={go} />
+        <p className="mt-3 max-w-[32rem] text-caption text-grey-40">Brighter means more installs. Grey ZIP codes have fewer than 15{unnamed ? `, ${n(unnamed)} installs in all` : ""}, and are not shown on their own. Outlines: US Census Bureau.</p>
+    </>
+  );
+
+  // One ZIP code: the answer beside the map.
+  if (here) return (
+    <div className="flex flex-1 flex-col bg-grey-100 text-white">
     <div className="mx-auto grid w-full max-w-[72rem] flex-1 gap-x-12 gap-y-8 px-4 pb-10 pt-10 sm:px-8 lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:items-start lg:pb-16 lg:pt-16">
       <div className="min-w-0">
-        {here ? (
           <section aria-labelledby="h-place">
             <div className="-mt-2 flex items-center justify-between gap-3">
               <button type="button" onClick={() => go(null)} className={cn(quiet, "-ml-2 gap-1")}>
@@ -126,7 +128,24 @@ export function ZipExplorer({ city, zips, map, asOf, initial, first, unnamed }: 
             </div>
             <div className="mt-8 max-w-[30rem]">{form}</div>
           </section>
-        ) : (
+        {note}
+      </div>
+      <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">{mapBlock}</div>
+    </div>
+    </div>
+  );
+
+  // Front door: a band of text over a house photo, then the map.
+  // Photo by Christopher Holmok, Unsplash License, https://unsplash.com/photos/j9_ZlyyKhx4
+  return (
+    <div className="flex flex-1 flex-col bg-grey-100 text-white">
+      <div className="relative isolate">
+        <picture>
+          <source media="(min-width: 640px)" srcSet="/hero-austin-1600.webp" />
+          <img src="/hero-austin-800.webp" alt="" fetchPriority="high" decoding="async" className="absolute inset-0 -z-10 size-full object-cover" />
+        </picture>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-grey-100/70" />
+        <div className="mx-auto w-full max-w-[72rem] px-4 pb-12 pt-10 sm:px-8 lg:pb-20 lg:pt-16">
           <section aria-labelledby="h-ask">
             <p className="mb-4 inline-block rounded-sm bg-white px-2 py-0.5 text-[12px] leading-[1.5] font-medium tracking-[.48px] text-grey-100 uppercase">Austin permit records</p>
             <h1 id="h-ask" ref={answer} tabIndex={-1} className="max-w-[16ch] text-[2.5rem] leading-[1.1] font-semibold text-balance text-white outline-none sm:text-[3rem]">How long does a home battery install take in your ZIP code?</h1>
@@ -145,17 +164,12 @@ export function ZipExplorer({ city, zips, map, asOf, initial, first, unnamed }: 
             )}
             <div className="mt-7 max-w-[30rem]">{form}</div>
           </section>
-        )}
-        <p className="mt-6 max-w-[32rem] border-t border-grey-80 pt-4 text-caption text-grey-40">
-          Records as of {longDate(asOf)}, counted from the City of Austin's public permit records. Independent project by Adam Pang, not affiliated with or endorsed by Base Power or the City of Austin. <a className="underline underline-offset-2 hover:text-white" href="/how">How this works, and what it cannot tell you</a>.{!here && <> Photo: <a className="underline underline-offset-2 hover:text-white" href="https://unsplash.com/photos/j9_ZlyyKhx4" rel="noreferrer">Christopher Holmok, Unsplash</a>.</>}
-        </p>
+        </div>
       </div>
-
-      <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-        <AustinMap zips={zips} map={map} selected={zip} onPick={go} />
-        <p className="mt-3 max-w-[32rem] text-caption text-grey-40">Brighter means more installs. Grey ZIP codes have fewer than 15{unnamed ? `, ${n(unnamed)} installs in all` : ""}, and are not shown on their own. Outlines: US Census Bureau.</p>
+      <div className="mx-auto grid w-full max-w-[72rem] gap-x-12 gap-y-2 px-4 pb-10 pt-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-center lg:pb-16 lg:pt-12">
+        <div className="min-w-0">{mapBlock}</div>
+        <div className="min-w-0">{note}</div>
       </div>
-    </div>
     </div>
   );
 }
