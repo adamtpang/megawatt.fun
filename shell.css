@@ -196,3 +196,15 @@ body > main:not(.mw-full) > .mw-hero .lede { max-width: 40rem; margin: 0; color:
 .mw-footer p { color: #d6f0b4; }
 main.mw-full + .mw-footer { margin-top: 0; }
 @media print { .mw-hero { display: none !important; } }
+
+/* ---- Photo band on the tool pages, 2026-12-25 ----
+   The same house photo as the front door, under a charcoal tint, behind the opening band of
+   Markets, Utilities, Supply chain and Financing. The flat charcoal stays underneath as the fallback.
+   Photo by Christopher Holmok, Unsplash License, https://unsplash.com/photos/j9_ZlyyKhx4 */
+html body:has(> main > :is(.mw-hero, .mm-hero):first-child) { overflow-x: clip; }
+body > main > :is(.mw-hero, .mm-hero):first-child { position: relative; isolation: isolate; }
+body > main > :is(.mw-hero, .mm-hero):first-child::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0; background: linear-gradient(rgb(41 40 38 / .74), rgb(41 40 38 / .74)), url(/hero-austin-800.webp) center 45% / cover no-repeat; }
+@media (min-width: 640px) {
+  body > main > :is(.mw-hero, .mm-hero):first-child::before { background-image: linear-gradient(rgb(41 40 38 / .74), rgb(41 40 38 / .74)), url(/hero-austin-1600.webp); }
+}
+@media print { body > main > :is(.mw-hero, .mm-hero):first-child::before { display: none; } }
