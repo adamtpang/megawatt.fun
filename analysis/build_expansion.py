@@ -243,6 +243,17 @@ FOOTPRINT = {
     },
 }
 GEORGIA_SOURCE_URL = FOOTPRINT["GA"]["source"]["url"]
+# Tennessee: added to the published file by hand on 2026-12-16; kept here so --patch does not drop it.
+FOOTPRINT["TN"] = {
+    "status": "announced",
+    "label": "Announced",
+    "detail": "Base Power and Cumberland EMC announced a 30 MW residential battery program on 19 Nov 2026, Base's first partnership in Tennessee and in TVA territory. The co-op decides when the fleet charges and discharges. The mark is not part of the score.",
+    "source": {
+        "title": "Business Wire, 19 Nov 2026: Cumberland EMC and Base Power Launch Residential Battery Program",
+        "url": "https://www.businesswire.com/news/home/20261119663154/en/Cumberland-EMC-and-Base-Power-Launch-Residential-Battery-Program-to-Bring-Affordable-Whole-Home-Backup-to-Tennessee",
+        "retrieved": "2026-12-16",
+    },
+}
 # Equipment and installation only: not retail supply and not a utility program. Source: Base's own site footer,
 # read from the raw homepage HTML on the date below. Job posts are not used as a source for any mark.
 BASE_FOOTER = {
@@ -256,11 +267,17 @@ FOOTPRINT["CO"] = {
     "detail": "Base's site footer: \"In Colorado, Base offers home battery equipment and installation. Base is not an electric utility or a retail electric supplier in Colorado.\" Not a retail plan and not a utility program. The mark is not part of the score.",
     "source": BASE_FOOTER,
 }
+# Connecticut moved from equipment-only to announced on 2026-12-24: Base published a Connecticut page.
+BASE_CT_PAGE = {
+    "title": "Base Power: Connecticut home backup (basepowercompany.com/lp/connecticut)",
+    "url": "https://www.basepowercompany.com/lp/connecticut",
+    "retrieved": "2026-12-24",
+}
 FOOTPRINT["CT"] = {
-    "status": "equipment",
-    "label": "Equipment and installation",
-    "detail": "Base's site footer: \"In Connecticut, Base offers home battery equipment and installation. Base is not an electric utility or a retail electric supplier in Connecticut.\" The footer gives Base Power Development, LLC's Connecticut home improvement contractor registration, HIC.0707034. Not a retail plan and not a utility program. The mark is not part of the score.",
-    "source": BASE_FOOTER,
+    "status": "announced",
+    "label": "Announced",
+    "detail": "Base's Connecticut page says home backup is \"coming soon\" for Eversource customers in spring to summer 2027, opening town by town as each municipality approves its permits. Members keep buying power from Eversource: the page says Base is not the electricity provider in Connecticut. Not a retail plan, and the page names no utility program. The mark is not part of the score.",
+    "source": BASE_CT_PAGE,
 }
 
 
@@ -1165,7 +1182,7 @@ def narrative(states, utilities):
         ),
     ]
     footprints = []
-    for abbr in ("TX", "IL", "GA", "CO", "CT"):
+    for abbr in ("TX", "IL", "GA", "TN", "CT", "CO"):
         index, score = place(abbr)
         record = by_id[abbr]
         mark = (record.get("footprint") or {}).get("label")
@@ -1478,7 +1495,12 @@ def sources(nri_version, queried=None):
         {
             "title": BASE_FOOTER["title"],
             "url": BASE_FOOTER["url"],
-            "detail": "Checked " + BASE_FOOTER["retrieved"] + " in the raw page HTML. Source of the Colorado and Connecticut marks: \"In Colorado, Base offers home battery equipment and installation\" and \"In Connecticut, Base offers home battery equipment and installation\", each followed by \"Base is not an electric utility or a retail electric supplier\" in that state.",
+            "detail": "Checked " + BASE_FOOTER["retrieved"] + " in the raw page HTML. Source of the Colorado mark: \"In Colorado, Base offers home battery equipment and installation\", followed by \"Base is not an electric utility or a retail electric supplier in Colorado.\" On that date the footer said the same of Connecticut.",
+        },
+        {
+            "title": BASE_CT_PAGE["title"],
+            "url": BASE_CT_PAGE["url"],
+            "detail": "Checked " + BASE_CT_PAGE["retrieved"] + ". Source of the Connecticut mark: home backup \"coming soon\" for Eversource customers in spring to summer 2027, town by town as municipalities approve permits.",
         },
         {
             "title": "Retail-choice path: state sources",

@@ -208,3 +208,12 @@
   #ov-body > .mm-card { order: 6; scroll-margin-top: 72px; border: 1px solid var(--grey-20); border-radius: 12px; background: #fff; padding: 16px; }
   .mm .mm-sec { padding-top: 12px; }
 }
+
+/* Phone: the intro is a charcoal band like the other tool pages (see "Base landing page parity" in shell.css).
+   The three intro parts are separate flex items, so the heading and the lede each paint their slice of the band. */
+@media (max-width: 700px) {
+  .mm { padding-top: 0; }
+  #ov-body > .eyebrow { position: relative; z-index: 1; flex: 0 0 auto; width: fit-content; margin: 40px 0 4px; padding: 2px 8px; border-radius: 4px; background: #fff; color: #292826; font-size: 12px; line-height: 1.5; font-weight: 500; letter-spacing: .48px; text-transform: uppercase; }
+  #ov-body > h1 { color: #fff; font-size: 2.5rem; line-height: 1.1; background: #292826; box-shadow: 0 0 0 100vmax #292826; clip-path: inset(-90px -100vmax -13px); }
+  #ov-body > .mm-lede { margin-bottom: 8px; padding-bottom: 40px; color: #fff; font-weight: 500; background: #292826; box-shadow: 0 0 0 100vmax #292826; clip-path: inset(0 -100vmax); }
+}
