@@ -1150,9 +1150,12 @@ test('pitch program carries an illustrative accredited MW, labeled an assumption
   assert.match(tx.result.who_to_call_first.method, /6 utility partners/);
 });
 
-test('market: Colorado and Connecticut carry equipment-only marks; the retail-choice flag is legal, not a share cut', async () => {
+test('market: Colorado carries an equipment-only mark and Connecticut an announced one; the retail-choice flag is legal, not a share cut', async () => {
   const j = (await post('market', {})).json().result;
-  for (const a of ['CO', 'CT']) {
+  const ct = j.states.find((x) => x.abbr === 'CT').footprint;
+  assert.equal(ct.status, 'announced');
+  assert.equal(ct.source.url, 'https://www.basepowercompany.com/lp/connecticut');
+  for (const a of ['CO']) {
     const s = j.states.find((x) => x.abbr === a);
     assert.equal(s.footprint.status, 'equipment');
     assert.equal(s.footprint.source.url, 'https://www.basepowercompany.com/');

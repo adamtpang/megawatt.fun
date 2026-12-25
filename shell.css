@@ -132,3 +132,67 @@ body > main:not(.mw-full) h1 { color: #1e4d2b; font-weight: 600 !important; }
   .mw-nav > ul { margin-left: 0; gap: 0; }
   .mw-nav a, .mw-nav button { height: 48px; padding: 0 16px; border-radius: 0; border-top: 1px solid var(--mw-border); }
 }
+
+/* ==== Base landing page parity, 2026-12-24 ====
+   Measured on basepowercompany.com/lp/connecticut: a charcoal header and opening band with a white 48px heading,
+   a white label chip above it, borderless white cards with 24px corners, and a dark green footer band.
+   No Base photo, logo or typeface is used. */
+.mw-header { background: #292826; color: #fff; }
+.mw-name { color: #fff !important; gap: 0; }
+.mw-name::before { content: ""; width: 20px; height: 20px; margin-right: 8px; flex: none; background: url("/icon.svg") center / contain no-repeat; }
+.mw-name span { color: #a9a8a7; }
+.mw-nav a, .mw-nav button { color: #fff; }
+.mw-nav a:hover, .mw-nav button:hover { background: rgba(255, 255, 255, .12); color: #fff; }
+.mw-nav a[aria-current=page] { background: #b2dd79; color: #1e4d2b; }
+.mw-header :focus-visible { outline-color: #b2dd79; }
+@media (max-width: 767px) {
+  .mw-menu-btn svg { fill: #fff; }
+  .mw-menu-btn[aria-expanded=true] { background: rgba(255, 255, 255, .12); }
+  .mw-nav { background: #292826; border-bottom: 0; }
+  .mw-nav a, .mw-nav button { border-top-color: #54524f; }
+  .mw-nav a[aria-current=page] { box-shadow: none; }
+}
+
+/* The opening band: the first block of a tool page, edge to edge. */
+body > main:not(.mw-full):has(> .mw-hero) { padding-top: 0 !important; }
+body > main:not(.mw-full) > .mw-hero:first-child { max-width: none; margin: 0 0 32px !important; padding: 40px 0 48px !important; background: #292826; box-shadow: 0 0 0 100vmax #292826; clip-path: inset(0 -100vmax); color: #fff; }
+body > main:not(.mw-full) > .mw-hero > .eyebrow:has(+ h1) { display: inline-block !important; margin: 0 0 16px; padding: 2px 8px; border-radius: 4px; background: #fff; color: #292826; font: 500 12px/1.5 var(--mw-font); letter-spacing: .48px; text-transform: uppercase; }
+body > main:not(.mw-full) > .mw-hero h1 { max-width: 18ch; margin: 0 0 16px !important; color: #fff; font-size: 2.5rem !important; line-height: 1.1 !important; text-wrap: balance; }
+body > main:not(.mw-full) > .mw-hero .lede { max-width: 40rem; margin: 0; color: #fff; font-size: 1rem; line-height: 1.5; font-weight: 500; letter-spacing: .2px; }
+@media (min-width: 42rem) {
+  body > main:not(.mw-full) > .mw-hero:first-child { padding: 64px 0 72px !important; margin-bottom: 40px !important; }
+  body > main:not(.mw-full) > .mw-hero h1 { font-size: 3rem !important; }
+}
+/* A search inside the band: one white box holds the field and its button, as on Base's ZIP code box. */
+.mw-hero form { margin-top: 24px; max-width: 46rem; }
+.mw-hero label, .mw-hero summary { color: #fff !important; }
+.mw-hero .mw-box { display: flex; flex-direction: column; gap: 8px; }
+.mw-hero .mw-box input { height: 48px; padding: 0 16px; border: 0; border-radius: 8px; font-size: 16px; }
+.mw-hero .mw-box .btn { min-height: 48px; padding-inline: 20px; white-space: nowrap; }
+.mw-hero .btn-outline { border-color: #fff; color: #fff; }
+.mw-hero .btn-outline:hover { border-color: #b2dd79; color: #b2dd79; }
+.mw-hero .btn:disabled { opacity: .6; }
+.mw-hero :is(.pt-status, .pt-help) { color: #d8d7d5; }
+.mw-hero .pt-status.notice { color: #5e4507; }
+.mw-hero .pt-status a { color: #b2dd79; }
+.mw-hero .pt-fold { border-top-color: #54524f; }
+.mw-hero :focus-visible { outline: 2px solid #b2dd79; outline-offset: 2px; }
+@media (min-width: 42rem) {
+  .mw-hero .mw-box { flex-direction: row; align-items: center; padding: 8px; border-radius: 8px; background: #fff; }
+  .mw-hero .mw-box input { flex: 1; min-width: 0; }
+  .mw-hero .mw-box .btn-outline { border-color: #292826; color: #292826; }
+  .mw-hero .mw-box .btn-outline:hover { border-color: #1e4d2b; color: #1e4d2b; }
+}
+
+/* Cards as Base draws them: white, no outline, 24px corners. A card inside a card keeps the smaller corner. */
+.tool-page .card { border-color: transparent; border-radius: 24px; }
+.tool-page .card .card { border-color: #d8d7d5; border-radius: 16px; }
+
+/* The footer is a dark green band, edge to edge. */
+.mw-footer, main.mw-full + .mw-footer { max-width: none; margin: 48px 0 0; padding: 24px max(1rem, calc((100% - 66rem) / 2 + 2rem)) 40px; background: #1e4d2b; color: #fff; }
+.mw-footer nav { padding-top: 0; border-top: 0; }
+.mw-footer a { color: #fff; }
+.mw-footer a:hover { color: #d6f0b4; }
+.mw-footer p { color: #d6f0b4; }
+main.mw-full + .mw-footer { margin-top: 0; }
+@media print { .mw-hero { display: none !important; } }

@@ -12,8 +12,6 @@
 .pt-check { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 4px; font-size: 14px; cursor: pointer; }
 .pt-check input { width: 20px; height: 20px; accent-color: var(--green-90); flex: none; }
 .pt-help { margin: 0; font-size: 13px; color: var(--grey-80); }
-.pt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.pt-actions .btn { min-height: 44px; }
 .pt-panel .btn[hidden], .pt-table tr.pt-extra { display: none; }
 /* Folded sections: the answer stays short, the working is one tap away. */
 .pt-fold { border-top: 1px solid var(--grey-20); min-width: 0; }
@@ -110,7 +108,7 @@
 
 @media (min-width: 700px) {
   .pt { padding: 24px 32px 0; }
-  .pt-controls { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .pt-controls { grid-template-columns: minmax(0, 1fr); }
   .pt-size, .pt-status { grid-column: 1 / -1; }
   .pt-size .pt-field { max-width: 320px; }
   .card.pt-sheet, .card.pt-panel { padding: 24px; }

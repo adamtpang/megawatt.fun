@@ -21,21 +21,20 @@
 <!--mw-header--><header class="mw-header"><a class="mw-name" href="/">megawatt<span>.fun</span></a><button class="mw-menu-btn" type="button" aria-expanded="false" aria-controls="mw-nav" aria-label="Menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14.8h16V16H2zm0-5.4h16v1.2H2zM2 4h16v1.2H2z"/></svg></button><nav class="mw-nav" id="mw-nav" aria-label="Main navigation"><ul><li><a href="/markets">Markets</a></li><li><a href="/utilities">Utilities</a></li><li><a href="/supplychain">Supply chain</a></li><li><a href="/financing">Financing</a></li><li><a href="/">Onboarding</a></li><li><a href="/about">About</a></li></ul></nav></header><!--/mw-header-->
 
 <main class="pt" id="main">
-  <section class="pt-intro">
+  <section class="pt-intro mw-hero">
     <p class="eyebrow">Utility programs</p>
     <h1>The case to a utility</h1>
     <p class="lede pt-lede">Pick any US utility. See what to offer it, how big, and what to ask, from its own public numbers.</p>
-  </section>
 
   <form class="pt-controls" id="controls" autocomplete="off" aria-busy="true">
     <div class="pt-field pt-field-wide">
       <label for="utility">Utility</label>
-      <input id="utility" list="utility-list" type="text" inputmode="search" maxlength="200" autocomplete="off" placeholder="A name or a state, e.g. CPS Energy or GA">
-      <datalist id="utility-list"></datalist>
-    </div>
-    <div class="pt-actions">
-      <button class="btn" type="submit" id="build" disabled>Show the case</button>
-      <button class="btn btn-outline" type="button" id="print" disabled>Save as PDF</button>
+      <div class="mw-box">
+        <input id="utility" list="utility-list" type="text" inputmode="search" maxlength="200" autocomplete="off" placeholder="A name or a state, e.g. CPS Energy or GA">
+        <datalist id="utility-list"></datalist>
+        <button class="btn" type="submit" id="build" disabled>Show the case</button>
+        <button class="btn btn-outline" type="button" id="print" disabled>Save as PDF</button>
+      </div>
     </div>
     <details class="pt-fold pt-size">
       <summary>Change the program size</summary>
@@ -48,6 +47,7 @@
     </details>
     <div class="pt-status" id="status" role="status" aria-live="polite">Loading public data...</div>
   </form>
+  </section>
 
   <article class="card pt-sheet" id="sheet" hidden aria-live="polite"></article>
 

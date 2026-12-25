@@ -91,7 +91,12 @@ class ExpansionDataTests(unittest.TestCase):
         self.assertEqual(state("TX")["footprint"]["status"], "operating")
         self.assertEqual(state("IL")["footprint"]["status"], "operating")
         self.assertEqual(state("GA")["footprint"]["status"], "announced")
-        for abbr in ("CO", "CT"):
+        ct = state("CT")["footprint"]
+        self.assertEqual(ct["status"], "announced")
+        self.assertEqual(ct["source"]["url"], "https://www.basepowercompany.com/lp/connecticut")
+        self.assertIn("Eversource", ct["detail"])
+        self.assertNotIn("ashbyhq", json.dumps(ct))
+        for abbr in ("CO",):
             mark = state(abbr)["footprint"]
             self.assertEqual(mark["status"], "equipment")
             self.assertEqual(mark["label"], "Equipment and installation")
