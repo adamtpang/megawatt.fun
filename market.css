@@ -1,8 +1,5 @@
-/* Market map: full-bleed map with floating controls, modelled on utility outage maps. */
-.market-page { overflow: hidden; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
-.market-page .site-top { flex: none; }
-.mm { position: relative; flex: 1; min-height: 0; background: var(--grey-5); }
-.mm-map { position: absolute; inset: 0; }
+/* Market map. One scrolling page at every width: a charcoal band, then the map in a card beside the ranking.
+   The layout rules are at the end of this file ("The page"). */
 .mm-map svg { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 .mm-map svg.dragging { cursor: grabbing; }
 .mm-map .st { stroke: #fff; stroke-width: .7; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill .25s; }
@@ -14,17 +11,7 @@
 
 .mm-round { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--grey-100); color: #fff; font-size: 20px; line-height: 1; display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 8px #0003; }
 .mm-round:hover { background: var(--green-90); }
-.mm-tools { position: absolute; left: 16px; top: 16px; display: flex; flex-direction: column; gap: 10px; z-index: 3; }
-.mm-search { position: absolute; left: 70px; top: 16px; z-index: 4; }
-.mm-search input { width: 220px; box-shadow: 0 2px 8px #0002; }
 
-.mm-panel { position: absolute; left: 76px; top: 16px; z-index: 2; width: 340px; max-height: calc(100% - 32px); overflow: auto; background: #fff; border-radius: var(--radius-panel); box-shadow: 0 4px 20px #0002; padding: 14px 18px 16px; }
-.mm-close { font: 600 var(--text-body-sm)/1.5 var(--body); color: var(--grey-80); background: none; border: 0; padding: 0; cursor: pointer; letter-spacing: 0; min-height: 24px; }
-.mm-close::after { content: ' ▾'; }
-.mm-close[aria-expanded="false"]::after { content: ' ▸'; }
-.mm-panel .eyebrow { margin: 8px 0 4px; }
-.mm-panel h1 { margin: 0 0 6px; }
-.mm-lede { font-size: var(--text-body-md); color: var(--grey-80); margin: 0 0 12px; }
 #ov-error .notice { margin: 0 0 12px; }
 #ov-error .notice p { margin: 0 0 8px; }
 .mm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -37,7 +24,6 @@
 .mm-card dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; font-size: var(--text-body-md); }
 .mm-card dt { color: var(--grey-80); } .mm-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
-.mm-legend { position: absolute; right: 76px; bottom: 16px; z-index: 2; background: #fff; border: 1px solid var(--grey-20); border-radius: 12px; box-shadow: 0 4px 16px #0002; padding: 10px 14px; font-size: 13px; }
 /* The legend title stays small: it labels a map key, not a page section. */
 .mm-legend .mm-legend-h { font: 600 var(--text-body-sm)/1.5 var(--body); letter-spacing: 0; color: var(--grey-80); margin: 0 0 6px; }
 .mm-bins { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -45,40 +31,18 @@
 .mm-bins i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
 .mm-legend-note { margin: 8px 0 0; color: var(--grey-80); }
 
-.mm-layers { position: absolute; right: 16px; bottom: 16px; z-index: 2; display: flex; flex-direction: column; background: var(--grey-100); border-radius: 12px; padding: 6px; gap: 4px; box-shadow: 0 2px 8px #0003; }
-.mm-layers button { width: 46px; min-height: 46px; border: 0; border-radius: 8px; background: transparent; color: #fff; font-size: 18px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.mm-layers button { border: 0; border-radius: 8px; background: transparent; color: #fff; font-size: 18px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
 .mm-layers button span { font-size: 11px; }
 .mm-layers button span { font-weight: 600; letter-spacing: 0; }
 .mm-layers button:hover { background: #ffffff1f; }
 .mm-layers button[aria-checked="true"] { background: var(--green-20); color: var(--green-90); }
 .mm-layers button:focus-visible { outline: 2px solid var(--green-20); outline-offset: 1px; }
 
-@media (max-width: 700px) {
-  .mm-panel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 46%; }
-  .mm-tools { left: 8px; top: 8px; flex-direction: row; }
-  .mm-search { left: 8px; top: 60px; }
-  .mm-legend { right: 8px; top: 8px; bottom: auto; padding: 8px 10px; font-size: 11px; }
-  .mm-layers { right: 8px; top: auto; bottom: calc(46% + 16px); flex-direction: row; }
-  .mm-map .lbl { display: none; }
-}
+@media (max-width: 700px) { .mm-map .lbl { display: none; } }
 @media (prefers-reduced-motion: reduce) { .mm-map .st { transition: none; } }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 30; background: var(--green-20); color: var(--green-90); padding: 8px 12px; border-radius: 8px; }
 .skip:focus { left: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (max-width: 700px) {
-  .mm-legend { top: auto; bottom: calc(50% + 8px); left: 8px; right: auto; padding: 6px 8px; }
-  .mm-legend-h { display: none; }
-  .mm-bins { grid-template-columns: repeat(4, auto); gap: 2px 8px; }
-  .mm-bins li { gap: 4px; font-size: 10px; }
-  .mm-legend-note { font-size: 10px; margin-top: 4px; }
-  .mm-layers { bottom: calc(50% + 8px); }
-  .mm-panel { max-height: calc(50% - 8px); }
-}
-@media (max-width: 700px) {
-  .mm-layers { top: 8px; bottom: auto; right: 8px; }
-  .mm-layers button { width: 40px; min-height: 40px; }
-  .mm-legend { right: 8px; }
-}
 
 /* merged map: footprint, colour picker, collapsible sections */
 .mm-map .fp { fill: none; stroke: var(--brand-foreground); stroke-width: 3; vector-effect: non-scaling-stroke; pointer-events: none; }
@@ -148,7 +112,6 @@
 .mm-round svg, .mm-layers svg { display: block; }
 #shares b { font-weight: 600; color: var(--grey-100); }
 #ov-stats { display: block; margin-top: 4px; }
-@media (max-width: 700px) { .mm-panel { max-height: calc(50% - 20px); } }
 
 /* Review pass: visible selection and focus, clear map edges, phone tap targets. */
 .mm-map .st:focus { outline: none; }
@@ -164,56 +127,61 @@
 .mm-zones p { margin: 0; }
 .mm-zones .mm-zone-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 4px; color: var(--grey-100); font-size: var(--text-body-md); }
 .mm-zones code { font-size: 11px; color: var(--grey-80); }
-@media (max-width: 700px) {
-  .mm-map { bottom: calc(50% - 12px); }
-}
 @media (pointer: coarse) {
   .mm-chip, .mm-sec > summary, .mm-close, .btn-sm, .mm-layers button { min-height: 44px; }
-  .mm-layers button { width: 44px; }
   .mm-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
   .mm-w { min-height: 44px; }
   .mm-w input[type=range] { height: 44px; }
 }
 /* Nothing in the panel or the legend shows until the first draw (market.js marks <main data-ready>), so they appear
-   once, at their final size, instead of growing as the data lands. They show themselves after four seconds regardless.
-   On a phone the panel keeps one height, so its heading does not climb as the list fills in. */
-.mm:not([data-ready]) #ov-body > :not(.eyebrow):not(h1):not(#ov-lede):not(#ov-error), .mm:not([data-ready]) .mm-legend { visibility: hidden; animation: mw-show 0s 4s forwards; }
-@media (max-width: 700px) { .mm-panel { height: calc(50% - 20px); } .mm-panel:has(#ov-body[hidden]) { height: auto; } }
+   once, at their final size, instead of growing as the data lands. They show themselves after four seconds regardless. */
+.mm:not([data-ready]) #ov-body > *, .mm:not([data-ready]) .mm-legend { visibility: hidden; animation: mw-show 0s 4s forwards; }
 
 #detail .mm-actions { margin: 12px 0 16px; }
 
-/* Phone: a normal scrolling page. The answer, then the map at full width, then the states and everything else.
-   The overview panel stops being a box, so its parts and the map can share one column in reading order. */
-@media (max-width: 700px) {
-  .market-page { height: auto; min-height: 100dvh; overflow: visible; display: block; }
-  .mm { display: flex; flex-flow: row wrap; gap: 12px; padding: 20px 16px 32px; }
-  #overview, #ov-body { display: contents; }
-  .mm > *, #ov-body > * { order: 7; flex: 0 0 100%; box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0; }
-  #ov-toggle, #btn-full, .mm-colorby { display: none; }
-  #ov-body > .eyebrow, #ov-body > h1, #ov-body > .mm-lede, #ov-body > #ov-error { order: 1; }
-  #ov-body > #ov-error:empty { display: none; }
-  .mm-tools, .mm-layers, .mm-search, .mm-legend, .mm-map { position: static; inset: auto; box-shadow: none; }
-  .mm-tools { order: 2; flex: 0 0 auto; gap: 8px; align-items: center; }
-  .mm-layers { order: 2; flex: 1 1 0; justify-content: space-between; }
-  .mm-layers button { flex: 1 1 0; width: auto; min-height: 44px; }
-  .mm-search { order: 3; }
-  .mm-search input { width: 100%; min-height: 44px; box-shadow: none; }
-  .mm-map { order: 4; height: 58vw; }
-  .mm-map svg { touch-action: pan-y; }
-  .mm-map svg.zoomed { touch-action: none; }
-  .mm-legend { order: 5; padding: 10px 12px; }
-  .mm-bins { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
-  .mm-bins li, .mm-legend-note { font-size: 12px; }
-  #ov-body > #ov-stats { order: 6; }
-  #ov-body > .mm-card { order: 6; scroll-margin-top: 72px; border: 1px solid var(--grey-20); border-radius: 12px; background: #fff; padding: 16px; }
-  .mm .mm-sec { padding-top: 12px; }
-}
+/* ==== The page ====
+   A charcoal band (as on the other tool pages, see "Base landing page parity" in shell.css), then two columns:
+   the map in a card that stays in view, and the ranking beside it. Under 900px the columns stack. */
+.mm { box-sizing: border-box; max-width: 66rem; margin: 0 auto; padding: 0 1rem 2rem; }
+.mm-hero { margin: 0 0 24px; padding: 40px 0 48px; background: #292826; box-shadow: 0 0 0 100vmax #292826; clip-path: inset(0 -100vmax); color: #fff; }
+.mm-hero .eyebrow { display: inline-block; margin: 0 0 16px; padding: 2px 8px; border-radius: 4px; background: #fff; color: #292826; font-size: 12px; line-height: 1.5; font-weight: 500; letter-spacing: .48px; text-transform: uppercase; }
+.mm-hero h1 { max-width: 18ch; margin: 0 0 16px; color: #fff; font-size: 2.5rem; line-height: 1.1; font-weight: 600; text-wrap: balance; }
+.mm-lede { max-width: 40rem; margin: 0; color: #fff; font-size: 1rem; line-height: 1.5; font-weight: 500; letter-spacing: .2px; }
+#ov-error .notice { margin: 16px 0 0; }
+#ov-error:empty { display: none; }
 
-/* Phone: the intro is a charcoal band like the other tool pages (see "Base landing page parity" in shell.css).
-   The three intro parts are separate flex items, so the heading and the lede each paint their slice of the band. */
-@media (max-width: 700px) {
-  .mm { padding-top: 0; }
-  #ov-body > .eyebrow { position: relative; z-index: 1; flex: 0 0 auto; width: fit-content; margin: 40px 0 4px; padding: 2px 8px; border-radius: 4px; background: #fff; color: #292826; font-size: 12px; line-height: 1.5; font-weight: 500; letter-spacing: .48px; text-transform: uppercase; }
-  #ov-body > h1 { color: #fff; font-size: 2.5rem; line-height: 1.1; background: #292826; box-shadow: 0 0 0 100vmax #292826; clip-path: inset(-90px -100vmax -13px); }
-  #ov-body > .mm-lede { margin-bottom: 8px; padding-bottom: 40px; color: #fff; font-weight: 500; background: #292826; box-shadow: 0 0 0 100vmax #292826; clip-path: inset(0 -100vmax); }
+.mm-cols { display: grid; gap: 16px; }
+.mm-stage { display: flex; flex-flow: row wrap; align-items: center; gap: 12px; min-width: 0; padding: 16px; }
+.mm-stage > * { flex: 0 0 100%; box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0; }
+.mm-tools { order: 1; display: flex; flex: 0 0 auto; gap: 8px; align-items: center; }
+.mm-round { box-shadow: none; }
+#btn-full { display: none; }
+.mm-layers { order: 1; display: flex; flex: 1 1 0; justify-content: space-between; gap: 4px; padding: 6px; border-radius: 12px; background: var(--grey-100); }
+.mm-layers button { flex: 1 1 0; min-height: 44px; }
+.mm-search { order: 2; }
+.mm-search input { width: 100%; min-height: 44px; }
+.mm-map { order: 3; height: 58vw; max-height: 420px; }
+.mm-map svg { touch-action: pan-y; }
+.mm-map svg.zoomed { touch-action: none; }
+.mm-legend { order: 4; font-size: 13px; }
+.mm-bins { grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.mm-bins li, .mm-legend-note { font-size: 12px; }
+
+.mm-panel { min-width: 0; padding: 16px; }
+.mm-colorby { display: none; }
+#ov-body { display: flex; flex-direction: column; }
+#ov-body > #detail { order: -1; scroll-margin-top: 88px; margin: 0 0 16px; padding: 0 0 16px; border-top: 0; border-bottom: 1px solid var(--grey-20); }
+
+@media (min-width: 42rem) {
+  .mm { padding: 0 2rem 3rem; }
+  .mm-hero { margin-bottom: 32px; padding: 64px 0 72px; }
+  .mm-hero h1 { font-size: 3rem; }
+  .mm-stage, .mm-panel { padding: 24px; }
+}
+@media (min-width: 900px) {
+  .mm-cols { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .mm-stage { position: sticky; top: 85px; }
+  .mm-layers { flex: 0 1 auto; margin-left: auto; }
+  .mm-layers button { flex: 0 0 auto; padding: 0 12px; }
+  .mm-map { height: 380px; max-height: none; }
 }

@@ -207,8 +207,7 @@
     if (st.abbr === 'TX') { const s = $('sec-value'); s.open = true; c.insertAdjacentHTML('beforeend', '<p class="mm-small"><a href="#sec-value">Where one battery earns most inside Texas</a></p>'); }
     if (E.utilities.some((u) => u.state === st.abbr)) c.querySelector('.mm-why').insertAdjacentHTML('afterend', `<p class="mm-actions"><a class="btn btn-sm" href="/utilities?state=${esc(st.abbr)}">Who to call first in ${esc(name)}</a></p>`);
     utilities(st);
-    if (scroll && phone()) c.scrollIntoView({ block: 'start' });
-    else if (scroll) { $('ov-body').hidden = false; $('ov-toggle').setAttribute('aria-expanded', 'true'); const pnl = $('overview'); pnl.scrollTop = c.getBoundingClientRect().top - pnl.getBoundingClientRect().top + pnl.scrollTop - 8; }
+    if (scroll) c.scrollIntoView({ block: phone() ? 'start' : 'nearest' });
   }
   function utilities(st) {
     const rows = E.utilities.filter((u) => u.state === st.abbr);
@@ -332,17 +331,16 @@
   }
 
   // ---------- map geometry, pan and zoom ----------
-  // On a phone the page scrolls and the map is one block in it. Same width as the phone layout in market.css.
+  // The page scrolls at every width and the map is one block in it. Under this width the columns stack (market.css).
   const phone = () => matchMedia('(max-width: 700px)').matches;
   function setView(v) { if (![v.x, v.y, v.w, v.h].every(Number.isFinite) || v.w <= 0 || v.h <= 0) return; view = v; svg.classList.toggle('zoomed', view.w < home.w * 0.98); svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
-  // Fit a box into the area the overview panel leaves free (right of it on desktop, the whole map block on phones).
+  // Fit a box into the map block.
   function fitBox(bx) {
     const r = $('map').getBoundingClientRect();
     if (!(r.width > 0 && r.height > 0)) return { ...bx };
-    const mobile = r.width <= 700, left = mobile ? 0 : 440, right = mobile ? 0 : 80, bottom = mobile ? 0 : 150;
-    const fw = Math.max(200, r.width - left - right - 24), fh = Math.max(160, r.height - bottom - 24);
+    const fw = Math.max(200, r.width - 24), fh = Math.max(160, r.height - 24);
     const s = Math.max(bx.w / fw, bx.h / fh);
-    return { x: bx.x - (left + 12) * s - (fw * s - bx.w) / 2, y: bx.y - 12 * s - (fh * s - bx.h) / 2, w: r.width * s, h: r.height * s };
+    return { x: bx.x - 12 * s - (fw * s - bx.w) / 2, y: bx.y - 12 * s - (fh * s - bx.h) / 2, w: r.width * s, h: r.height * s };
   }
   const fitHome = () => fitBox({ x: -60, y: 0, w: 1030, h: 620 });
   function zoomAt(f, cx, cy) { const w = Math.min(home.w * 1.2, Math.max(home.w / 12, view.w * f)), k = w / view.w; setView({ x: cx - (cx - view.x) * k, y: cy - (cy - view.y) * k, w, h: view.h * k }); }
@@ -361,7 +359,7 @@
     home = fitHome(); setView({ ...home });
     let mapW = $('map').clientWidth;
     // Only a new width redraws: a phone's address bar hiding is a height change, and must not undo a zoom.
-    addEventListener('resize', () => { const w = $('map').clientWidth; if (phone() && w === mapW) return; mapW = w; home = fitHome(); setView({ ...home }); });
+    addEventListener('resize', () => { const w = $('map').clientWidth; if (w === mapW) return; mapW = w; home = fitHome(); setView({ ...home }); });
     [...states].sort((a, b) => a.name.localeCompare(b.name)).forEach((s) => {
       const p = el('path', { d: s.path, class: 'st', tabindex: '0', 'data-name': s.name, role: 'button' });
       p.addEventListener('click', () => detail(s.name));
@@ -380,7 +378,8 @@
     });
     svg.append(el('path', { class: 'sel-ring', d: '' }), el('path', { class: 'focus-ring', d: '' }));
     $('map').append(svg);
-    svg.addEventListener('wheel', (e) => { if (phone()) return; e.preventDefault(); const [x, y] = toMap(e); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, x, y); }, { passive: false });
+    svg.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); // a plain wheel scrolls the page; pinch or Ctrl+wheel zooms
+      const [x, y] = toMap(e); zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, x, y); }, { passive: false });
     const ptr = new Map(); let last = null, moved = 0;
     // Capture the pointer only once it starts dragging. Capturing on press retargets the click to the
     // svg, so a plain click on a state never reached the state.
@@ -388,7 +387,7 @@
     svg.addEventListener('pointermove', (e) => {
       if (!ptr.has(e.pointerId)) return;
       const prev = ptr.get(e.pointerId); ptr.set(e.pointerId, e);
-      if (phone() && e.pointerType === 'touch' && ptr.size === 1 && !svg.classList.contains('zoomed')) return; // one finger scrolls the page
+      if (e.pointerType === 'touch' && ptr.size === 1 && !svg.classList.contains('zoomed')) return; // one finger scrolls the page
       if (moved > 6 && !svg.hasPointerCapture(e.pointerId)) { svg.setPointerCapture(e.pointerId); svg.classList.add('dragging'); }
       if (ptr.size === 2) {
         const [a, b] = [...ptr.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
